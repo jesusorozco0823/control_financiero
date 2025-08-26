@@ -1,0 +1,32 @@
+export type Transaction = {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  type: 'income' | 'expense';
+  category: string;
+  account: string;
+};
+
+export type Category = {
+  id: string;
+  name: string;
+  type: 'income' | 'expense';
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+export type Account = {
+  id: string;
+  name: string;
+  type: 'Bank' | 'Cash' | 'Card';
+};
+
+export type SavingsGoal = {
+  id: string;
+  month: string;
+  monthlyIncome: number;
+  goalPercentage: number;
+  goalAmount: number;
+  actualSaved: number;
+  status: 'achieved' | 'pending' | 'missed';
+};
