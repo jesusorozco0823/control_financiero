@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, query, getDocs, onSnapshot, orderBy } from 'firebase/firestore';
+import { collection, query, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { OverviewCard } from '@/components/dashboard/overview-card';
 import { EvolutionChart } from '@/components/dashboard/evolution-chart';
@@ -11,13 +11,14 @@ import { DollarSign, TrendingUp, TrendingDown, Wallet, PlusCircle } from 'lucide
 import { evolutionData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Transaction } from '@/lib/types';
+import type { Transaction, SavingsGoal } from '@/lib/types';
 import { AddEditTransactionDialog } from "@/components/transactions/add-edit-transaction-dialog";
 import { getCategories, getAccounts } from '@/lib/firestore-service';
 import type { Category, Account } from '@/lib/types';
 
 export default function DashboardPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -41,22 +42,41 @@ export default function DashboardPage() {
         if (user) {
             setLoading(true);
             fetchDependencies(user.uid);
-            const q = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
-            const unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
+            
+            // Transactions listener
+            const transQuery = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
+            const unsubscribeTrans = onSnapshot(transQuery, (querySnapshot) => {
               const transactionsData = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
               })) as Transaction[];
               setTransactions(transactionsData);
-              setLoading(false);
+              if (loading) setLoading(false); // Set loading false after first fetch
             }, (error) => {
               console.error("Error fetching transactions: ", error);
-              setLoading(false);
+              if (loading) setLoading(false);
             });
-            return () => unsubscribeSnapshot();
+
+            // Savings Goals listener
+            const goalsQuery = query(collection(db, `users/${user.uid}/savingsGoals`), orderBy("targetDate", "asc"), limit(1));
+             const unsubscribeGoals = onSnapshot(goalsQuery, (querySnapshot) => {
+                const goalsData = querySnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                })) as SavingsGoal[];
+                setSavingsGoals(goalsData);
+            }, (error) => {
+                console.error("Error fetching savings goals: ", error);
+            });
+
+            return () => {
+              unsubscribeTrans();
+              unsubscribeGoals();
+            };
         } else {
             setLoading(false);
             setTransactions([]);
+            setSavingsGoals([]);
         }
     });
     
@@ -70,6 +90,9 @@ export default function DashboardPage() {
     .filter((t) => t.type === 'expense')
     .reduce((acc, t) => acc + t.amount, 0);
   const balance = totalIncome - totalExpenses;
+
+  const currentGoal = savingsGoals.length > 0 ? savingsGoals[0] : null;
+  const goalProgress = currentGoal ? (currentGoal.currentAmount / currentGoal.targetAmount) * 100 : 0;
 
   if (loading) {
     return (
@@ -136,12 +159,12 @@ export default function DashboardPage() {
           description="Tu saldo actual"
         />
         <OverviewCard
-          title="Meta de Ahorro"
-          value="$500 / $1000"
+          title={currentGoal ? currentGoal.name : "Meta de Ahorro"}
+          value={currentGoal ? `$${currentGoal.currentAmount.toLocaleString()} / $${currentGoal.targetAmount.toLocaleString()}` : "$0 / $0"}
           icon={DollarSign}
-          description="Progreso hacia tu meta"
+          description={currentGoal ? "Progreso hacia tu meta" : "No hay metas activas"}
           isProgress
-          progress={50}
+          progress={goalProgress}
         />
       </div>
 
