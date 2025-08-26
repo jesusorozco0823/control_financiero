@@ -27,7 +27,7 @@ export const columns: ColumnDef<Transaction>[] = [
  
       return <div className={cn(
           "text-right font-medium",
-           type === 'income' ? 'text-green-600' : 'text-red-600'
+           type === 'income' ? 'text-success' : 'text-destructive'
         )}>{type === 'income' ? `+${formatted}` : `-${formatted}`}</div>
     },
   },
@@ -36,7 +36,7 @@ export const columns: ColumnDef<Transaction>[] = [
     header: "Type",
     cell: ({ row }) => {
         const type = row.getValue("type") as string;
-        return <Badge variant={type === 'income' ? 'default' : 'secondary'} className={cn(type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800')}>{type}</Badge>
+        return <Badge variant={type === 'income' ? 'success' : 'destructive'}>{type}</Badge>
     }
   },
   {

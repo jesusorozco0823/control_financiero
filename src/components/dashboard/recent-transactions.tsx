@@ -35,7 +35,7 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
               </div>
               <div className={cn(
                 "ml-auto font-medium",
-                transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
+                transaction.type === 'income' ? 'text-success' : 'text-destructive'
               )}>
                 {transaction.type === 'income' ? '+' : '-'}${transaction.amount.toLocaleString()}
               </div>
