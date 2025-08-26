@@ -38,21 +38,19 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState<AppUser['role'] | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         router.push('/');
       } else {
-        fetchUserRole(user);
+        setUser(user);
+        const role = await getUserRole(user.uid);
+        setUserRole(role);
         setIsLoading(false);
       }
     });
-    
-    async function fetchUserRole(user: User) {
-        const role = await getUserRole(user.uid);
-        setUserRole(role);
-    }
 
     return () => unsubscribe();
   }, [router]);
@@ -85,7 +83,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/admin/users', label: 'Gestionar Usuarios', icon: Shield, adminOnly: true },
   ].filter(item => !item.adminOnly || (item.adminOnly && userRole === 'admin'));
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
         <div className="flex min-h-screen">
             <div className="hidden md:flex flex-col gap-4 border-r p-2 bg-card" style={{ width: '16rem' }}>
@@ -157,7 +155,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                     {navItems.find(item => pathname.startsWith(item.href))?.label}
                 </h1>
             </div>
-            <UserNav />
+            <UserNav user={user} role={userRole} />
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>

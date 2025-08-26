@@ -11,13 +11,18 @@ const getUserSubcollection = (userId: string, collectionName: string) => {
 };
 
 // User Service
-export const getUserRole = async (userId: string): Promise<AppUser['role'] | null> => {
+export const getUserRole = async (userId: string): Promise<AppUser['role']> => {
     const userRef = doc(db, "users", userId);
-    const userSnap = await getDoc(userRef);
-    if (userSnap.exists()) {
-        return userSnap.data().role || 'user';
+    try {
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists()) {
+            return userSnap.data().role || 'user';
+        }
+        return 'user';
+    } catch (error) {
+        console.error("Error getting user role:", error);
+        return 'user'; // Default to 'user' on error
     }
-    return null;
 }
 
 export const updateUserRole = async (userId: string, role: AppUser['role']) => {

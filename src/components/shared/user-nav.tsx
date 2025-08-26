@@ -11,17 +11,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
-import { signOut } from "firebase/auth";
+import { signOut, type User } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import type { AppUser } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
 
+type UserNavProps = {
+  user: User | null;
+  role: AppUser['role'] | null;
+}
 
-export function UserNav() {
+export function UserNav({ user, role }: UserNavProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const user = auth.currentUser;
 
   const handleLogout = async () => {
     try {
@@ -61,6 +66,10 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+           <DropdownMenuItem className="flex items-center justify-between">
+                <span>Rol</span>
+                <Badge variant={role === 'admin' ? 'default' : 'secondary'}>{role}</Badge>
+            </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push('/settings')}>
             <Settings className="mr-2 h-4 w-4" />
             <span>Configuración</span>
