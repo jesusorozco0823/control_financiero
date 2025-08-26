@@ -1,3 +1,4 @@
+
 export type Transaction = {
   id?: string;
   date: string;
@@ -22,7 +23,7 @@ export type Account = {
 };
 
 export type SavingsGoal = {
-  id: string;
+  id?: string;
   month: string;
   monthlyIncome: number;
   goalPercentage: number;
@@ -30,3 +31,5 @@ export type SavingsGoal = {
   actualSaved: number;
   status: 'achieved' | 'pending' | 'missed';
 };
+
+    
