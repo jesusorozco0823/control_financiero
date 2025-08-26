@@ -140,6 +140,20 @@ export default function SettingsPage() {
     return <SettingsSkeleton />;
   }
 
+  const getItemName = () => {
+    if (!itemToDelete) return "el elemento seleccionado";
+    const { type, id } = itemToDelete;
+    if (type === 'category') {
+        const item = categories.find(c => c.id === id);
+        return item ? `la categoría "${item.name}"` : "la categoría seleccionada";
+    }
+    if (type === 'account') {
+        const item = accounts.find(a => a.id === id);
+        return item ? `la cuenta "${item.name}"` : "la cuenta seleccionada";
+    }
+    return "el elemento seleccionado";
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -280,11 +294,7 @@ export default function SettingsPage() {
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={handleDelete}
-        itemName={
-          itemToDelete?.type === 'category' 
-          ? categories.find(c => c.id === itemToDelete.id)?.name 
-          : accounts.find(a => a.id === itemToDelete.id)?.name
-        }
+        itemName={getItemName()}
       />
     </div>
   );
@@ -341,5 +351,3 @@ function SettingsSkeleton() {
     </div>
   );
 }
-
-    
