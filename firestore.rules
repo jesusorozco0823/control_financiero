@@ -2,42 +2,27 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
+  
+    // Helper functions
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId;
     }
-
+    
     function isAdmin() {
-      // Check if the user making the request has the 'admin' role.
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Rules for the 'users' collection
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId);
-      // Allow user to update their own doc, or an admin to update any user doc.
-      allow update: if isOwner(userId) || isAdmin();
-    }
-    
-    // Rules for user-specific subcollections
-    match /users/{userId}/transactions/{transactionId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
+      allow read, update: if isOwner(userId) || isAdmin();
+      allow create: if request.auth != null && request.auth.uid == userId;
     }
 
-    match /users/{userId}/categories/{categoryId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-    
-    match /users/{userId}/accounts/{accountId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-    
-    match /users/{userId}/savingsGoals/{goalId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
+    // Rules for user-specific subcollections (transactions, goals, etc.)
+    // Admins have full read/write access to all user data for management purposes.
+    // Regular users can only read/write their own data.
+    match /users/{userId}/{collection}/{docId} {
+      allow read, write: if isOwner(userId) || isAdmin();
     }
   }
 }
