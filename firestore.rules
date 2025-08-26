@@ -2,26 +2,39 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Match any document in the 'users' collection
-    match /users/{userId} {
-      // Allow users to read and write to their own user document
-      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
-      // Allow any authenticated user to create their own user document
-      allow create: if request.auth != null;
 
-      // Allow users to manage their own sub-collections
-      match /transactions/{transactionId} {
-        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
-      }
-      match /savingsGoals/{goalId} {
-        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
-      }
-      match /categories/{categoryId} {
-        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
-      }
-      match /accounts/{accountId} {
-        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
-      }
+    // Helper function to check if a user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to get the user's role from their document
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    }
+
+    // Rules for the 'users' collection
+    match /users/{userId} {
+      // An admin can read any user document
+      // A regular user can only read their own document
+      allow read: if isAuthenticated() && (getUserRole(request.auth.uid) == 'admin' || request.auth.uid == userId);
+      
+      // A user can create their own document upon signup
+      // An admin can create other user documents (e.g., inviting another admin)
+      allow create: if isAuthenticated(); // More specific rules might be needed for admin creation
+      
+      // A user can update their own document
+      // An admin can update any user document (e.g., changing roles)
+      allow update: if isAuthenticated() && (getUserRole(request.auth.uid) == 'admin' || request.auth.uid == userId);
+      
+      // Only an admin can delete a user document
+      allow delete: if isAuthenticated() && getUserRole(request.auth.uid) == 'admin';
+    }
+
+    // Rules for user-specific subcollections
+    match /users/{userId}/{collection}/{docId} {
+      // A user can perform any action on documents in their own subcollections
+      allow read, write, create, delete: if isAuthenticated() && request.auth.uid == userId;
     }
   }
 }

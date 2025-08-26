@@ -1,4 +1,5 @@
 
+
 export type Transaction = {
   id?: string;
   date: string;
@@ -32,4 +33,11 @@ export type SavingsGoal = {
   status: 'achieved' | 'pending' | 'missed';
 };
 
-    
+export type AppUser = {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  role: 'admin' | 'user';
+  status: 'active' | 'disabled';
+  lastLogin: string;
+}

@@ -17,7 +17,7 @@ import {
   ArrowRightLeft,
   Wand2,
   Settings,
-  PiggyBank,
+  Shield,
   LogOut,
   Goal,
   LineChart,
@@ -74,6 +74,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/budget-tool', label: 'AI Budget Tool', icon: Wand2 },
     { href: '/reports', label: 'Reports', icon: LineChart },
     { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/users', label: 'Manage Users', icon: Shield, adminOnly: true },
   ];
 
   if (isLoading) {
@@ -104,7 +105,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <PiggyBank className="h-6 w-6" />
+              <Goal className="h-6 w-6" />
             </div>
             <div className="flex flex-col">
               <h2 className="font-headline text-lg font-semibold text-primary">
@@ -116,10 +117,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
+               // TODO: Hide adminOnly items from non-admin users
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   onClick={() => router.push(item.href)}
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                 >
                   <item.icon />
