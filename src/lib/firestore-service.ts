@@ -2,13 +2,34 @@
 "use server";
 
 import { db } from "./firebase";
-import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query } from "firebase/firestore";
-import type { Category, Account, Transaction, SavingsGoal } from "./types";
+import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query, getDoc } from "firebase/firestore";
+import type { Category, Account, Transaction, SavingsGoal, AppUser } from "./types";
 
 // Helper function to get the user's subcollection reference
 const getUserSubcollection = (userId: string, collectionName: string) => {
   return collection(db, "users", userId, collectionName);
 };
+
+// User Service
+export const getUserRole = async (userId: string): Promise<AppUser['role'] | null> => {
+    const userRef = doc(db, "users", userId);
+    const userSnap = await getDoc(userRef);
+    if (userSnap.exists()) {
+        return userSnap.data().role || 'user';
+    }
+    return null;
+}
+
+export const updateUserRole = async (userId: string, role: AppUser['role']) => {
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, { role });
+};
+
+export const updateUserStatus = async (userId: string, status: AppUser['status']) => {
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, { status });
+};
+
 
 // Category Service
 export const addCategory = async (userId: string, category: Omit<Category, 'id' | 'icon'>) => {
