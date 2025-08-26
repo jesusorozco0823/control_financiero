@@ -8,57 +8,74 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle, User, ListTodo, Landmark } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, PlusCircle, User, ListTodo, Landmark, Trash2, Pencil } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Category, Account } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { categories as defaultCategories } from "@/lib/data";
+
+import { AddEditCategoryDialog } from "@/components/settings/add-edit-category-dialog";
+import { AddEditAccountDialog } from "@/components/settings/add-edit-account-dialog";
+import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog";
+import { deleteCategory, deleteAccount } from "@/lib/firestore-service";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          // Fetch Categories
-          const categoriesQuery = query(collection(db, `users/${user.uid}/categories`));
-          const categoriesSnapshot = await getDocs(categoriesQuery);
-          const categoriesData = categoriesSnapshot.docs.map(doc => {
-            const data = doc.data();
-            const defaultCategory = defaultCategories.find(c => c.name === data.name);
-            return {
-              id: doc.id,
-              icon: defaultCategory?.icon || ListTodo,
-              ...data
-            } as Category;
-          });
-          setCategories(categoriesData);
+  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
+  const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-          // Fetch Accounts
-          const accountsQuery = query(collection(db, `users/${user.uid}/accounts`));
-          const accountsSnapshot = await getDocs(accountsQuery);
-          const accountsData = accountsSnapshot.docs.map(doc => ({
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; type: 'category' | 'account' } | null>(null);
+  
+  const { toast } = useToast();
+
+  const fetchData = async () => {
+    setLoading(true);
+    const user = auth.currentUser;
+    if (user) {
+      try {
+        // Fetch Categories
+        const categoriesQuery = query(collection(db, `users/${user.uid}/categories`));
+        const categoriesSnapshot = await getDocs(categoriesQuery);
+        const categoriesData = categoriesSnapshot.docs.map(doc => {
+          const data = doc.data();
+          const defaultCategory = defaultCategories.find(c => c.name === data.name);
+          return {
             id: doc.id,
-            ...doc.data()
-          })) as Account[];
-          setAccounts(accountsData);
+            icon: defaultCategory?.icon || ListTodo,
+            ...data
+          } as Category;
+        });
+        setCategories(categoriesData);
 
-        } catch (error) {
-          console.error("Error fetching settings data: ", error);
-        }
+        // Fetch Accounts
+        const accountsQuery = query(collection(db, `users/${user.uid}/accounts`));
+        const accountsSnapshot = await getDocs(accountsQuery);
+        const accountsData = accountsSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        })) as Account[];
+        setAccounts(accountsData);
+
+      } catch (error) {
+        console.error("Error fetching settings data: ", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "No se pudieron cargar los datos de configuración.",
+        });
       }
-      setLoading(false);
-    };
-
+    }
+    setLoading(false);
+  };
+  
+  useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(user => {
       if (user) {
         fetchData();
@@ -69,6 +86,55 @@ export default function SettingsPage() {
 
     return () => unsubscribe();
   }, []);
+
+  const handleCategorySave = () => {
+    fetchData();
+    setIsCategoryDialogOpen(false);
+  };
+  
+  const handleAccountSave = () => {
+    fetchData();
+    setIsAccountDialogOpen(false);
+  };
+
+  const openCategoryDialog = (category: Category | null = null) => {
+    setSelectedCategory(category);
+    setIsCategoryDialogOpen(true);
+  };
+  
+  const openAccountDialog = (account: Account | null = null) => {
+    setSelectedAccount(account);
+    setIsAccountDialogOpen(true);
+  };
+
+  const openDeleteDialog = (id: string, type: 'category' | 'account') => {
+    setItemToDelete({ id, type });
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!itemToDelete || !auth.currentUser) return;
+
+    try {
+      if (itemToDelete.type === 'category') {
+        await deleteCategory(auth.currentUser.uid, itemToDelete.id);
+        toast({ title: "Éxito", description: "Categoría eliminada correctamente." });
+      } else {
+        await deleteAccount(auth.currentUser.uid, itemToDelete.id);
+        toast({ title: "Éxito", description: "Cuenta eliminada correctamente." });
+      }
+      fetchData();
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: `No se pudo eliminar el elemento. ${error instanceof Error ? error.message : ""}`,
+      });
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setItemToDelete(null);
+    }
+  };
 
   if (loading) {
     return <SettingsSkeleton />;
@@ -108,7 +174,7 @@ export default function SettingsPage() {
                   <CardTitle className="font-headline">Categorías de Transacciones</CardTitle>
                   <CardDescription>Organiza tus ingresos y gastos.</CardDescription>
                 </div>
-                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Añadir Categoría</Button>
+                <Button size="sm" onClick={() => openCategoryDialog()}><PlusCircle className="mr-2 h-4 w-4"/>Añadir Categoría</Button>
               </div>
             </CardHeader>
             <CardContent>
@@ -127,7 +193,7 @@ export default function SettingsPage() {
                                     <TableRow key={cat.id}>
                                         <TableCell className="flex items-center gap-2"><cat.icon className="h-4 w-4 text-muted-foreground"/>{cat.name}</TableCell>
                                         <TableCell className="text-right">
-                                           <CategoryActions/>
+                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(cat.id!, 'category')} />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -148,7 +214,7 @@ export default function SettingsPage() {
                                     <TableRow key={cat.id}>
                                         <TableCell className="flex items-center gap-2"><cat.icon className="h-4 w-4 text-muted-foreground"/>{cat.name}</TableCell>
                                         <TableCell className="text-right">
-                                           <CategoryActions/>
+                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(cat.id!, 'category')} />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -167,7 +233,7 @@ export default function SettingsPage() {
                     <CardTitle className="font-headline">Cuentas Financieras</CardTitle>
                     <CardDescription>Gestiona tus cuentas bancarias, tarjetas de crédito y efectivo.</CardDescription>
                 </div>
-                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Añadir Cuenta</Button>
+                <Button size="sm" onClick={() => openAccountDialog()}><PlusCircle className="mr-2 h-4 w-4"/>Añadir Cuenta</Button>
               </div>
             </CardHeader>
             <CardContent>
@@ -185,7 +251,7 @@ export default function SettingsPage() {
                             <TableCell>{acc.name}</TableCell>
                             <TableCell>{acc.type}</TableCell>
                             <TableCell className="text-right">
-                                <CategoryActions/>
+                                <ActionsMenu onEdit={() => openAccountDialog(acc)} onDelete={() => openDeleteDialog(acc.id, 'account')} />
                             </TableCell>
                         </TableRow>
                     ))}
@@ -195,11 +261,36 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <AddEditCategoryDialog 
+        isOpen={isCategoryDialogOpen}
+        onOpenChange={setIsCategoryDialogOpen}
+        onSave={handleCategorySave}
+        category={selectedCategory}
+      />
+
+      <AddEditAccountDialog
+        isOpen={isAccountDialogOpen}
+        onOpenChange={setIsAccountDialogOpen}
+        onSave={handleAccountSave}
+        account={selectedAccount}
+      />
+      
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={handleDelete}
+        itemName={
+          itemToDelete?.type === 'category' 
+          ? categories.find(c => c.id === itemToDelete.id)?.name 
+          : accounts.find(a => a.id === itemToDelete.id)?.name
+        }
+      />
     </div>
   );
 }
 
-function CategoryActions() {
+function ActionsMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void; }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -209,8 +300,8 @@ function CategoryActions() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem>Editar</DropdownMenuItem>
-                <DropdownMenuItem>Eliminar</DropdownMenuItem>
+                <DropdownMenuItem onClick={onEdit}><Pencil className="mr-2 h-4 w-4" />Editar</DropdownMenuItem>
+                <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />Eliminar</DropdownMenuItem>
             </DropdownMenuContent>
       </DropdownMenu>
     )
@@ -250,3 +341,5 @@ function SettingsSkeleton() {
     </div>
   );
 }
+
+    
