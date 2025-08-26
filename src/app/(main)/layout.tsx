@@ -19,6 +19,7 @@ import {
   PiggyBank,
   LogOut,
   Goal,
+  LineChart,
 } from 'lucide-react';
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -33,6 +34,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/transactions', label: 'Transactions', icon: ArrowRightLeft },
     { href: '/goals', label: 'Savings Goals', icon: Goal },
     { href: '/budget-tool', label: 'AI Budget Tool', icon: Wand2 },
+    { href: '/reports', label: 'Reports', icon: LineChart },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
 
