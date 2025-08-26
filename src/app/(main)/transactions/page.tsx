@@ -20,24 +20,26 @@ export default function TransactionsPage() {
     const [loading, setLoading] = useState(true);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     
-    const fetchData = async (userId: string) => {
-        try {
-            const [categoriesData, accountsData] = await Promise.all([
-                getCategories(userId),
-                getAccounts(userId),
-            ]);
-            setCategories(categoriesData);
-            setAccounts(accountsData);
-        } catch (error) {
-            console.error("Error fetching dependencies: ", error);
-        }
-    };
-
     useEffect(() => {
         const unsubscribeAuth = auth.onAuthStateChanged(user => {
             if (user) {
                 setLoading(true);
+                
+                const fetchData = async (userId: string) => {
+                    try {
+                        const [categoriesData, accountsData] = await Promise.all([
+                            getCategories(userId),
+                            getAccounts(userId),
+                        ]);
+                        setCategories(categoriesData);
+                        setAccounts(accountsData);
+                    } catch (error) {
+                        console.error("Error fetching dependencies: ", error);
+                    }
+                };
+
                 fetchData(user.uid);
+                
                 const q = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
                 const unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
                     const transactionsData = querySnapshot.docs.map(doc => ({
@@ -50,6 +52,7 @@ export default function TransactionsPage() {
                     console.error("Error fetching transactions: ", error);
                     setLoading(false);
                 });
+                
                 return () => unsubscribeSnapshot();
             } else {
                 setTransactions([]);
