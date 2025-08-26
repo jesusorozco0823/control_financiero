@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -15,20 +16,22 @@ const SuggestSavingsGoalsInputSchema = z.object({
   monthlyIncome: z
     .number()
     .describe('The user`s monthly income.'),
+  savingsPercentage: z
+    .number()
+    .min(1)
+    .max(100)
+    .describe('The percentage of income the user wants to save.'),
   spendingHabits: z.string().optional().describe('A description of the user`s spending habits.'),
 });
 export type SuggestSavingsGoalsInput = z.infer<typeof SuggestSavingsGoalsInputSchema>;
 
 const SuggestSavingsGoalsOutputSchema = z.object({
-  minimumSavingsGoal: z
+  suggestedSavingsGoal: z
     .number()
-    .describe('The minimum recommended monthly savings goal (10% of income).'),
-  idealSavingsGoal: z
-    .number()
-    .describe('The ideal recommended monthly savings goal (20% of income).'),
+    .describe('The calculated monthly savings goal based on the user`s desired percentage.'),
   aiSuggestions: z
     .string()
-    .describe('AI-powered suggestions for budget planning tailored to the user`s income and spending habits.'),
+    .describe('AI-powered suggestions for budget planning tailored to the user`s income and spending habits, delivered in Spanish.'),
 });
 export type SuggestSavingsGoalsOutput = z.infer<typeof SuggestSavingsGoalsOutputSchema>;
 
@@ -40,15 +43,16 @@ const prompt = ai.definePrompt({
   name: 'suggestSavingsGoalsPrompt',
   input: {schema: SuggestSavingsGoalsInputSchema},
   output: {schema: SuggestSavingsGoalsOutputSchema},
-  prompt: `Based on the user's monthly income of {{{monthlyIncome}}} and the following description of their spending habits:
+  prompt: `Eres un asesor financiero experto. Responde siempre en español.
+
+Basado en el ingreso mensual del usuario de {{{monthlyIncome}}} y su deseo de ahorrar un {{{savingsPercentage}}}%, junto con la siguiente descripción de sus hábitos de gasto:
 {{{spendingHabits}}}
 
-Suggest a minimum savings goal (10% of income), an ideal savings goal (20% of income), and AI-powered suggestions for budget planning tailored to their income and spending habits.
+Calcula la meta de ahorro mensual sugerida y proporciona sugerencias de planificación presupuestaria impulsadas por IA y adaptadas a sus ingresos y hábitos de gasto.
 
-Format the output as a JSON object with the following keys:
-- minimumSavingsGoal: The minimum recommended monthly savings goal.
-- idealSavingsGoal: The ideal recommended monthly savings goal.
-- aiSuggestions: AI-powered suggestions for budget planning tailored to the user's income and spending habits.`,
+Formatea la salida como un objeto JSON con las siguientes claves:
+- suggestedSavingsGoal: El objetivo de ahorro mensual recomendado.
+- aiSuggestions: Sugerencias de planificación presupuestaria impulsadas por IA y adaptadas a los ingresos y hábitos de gasto del usuario.`,
 });
 
 const suggestSavingsGoalsFlow = ai.defineFlow(
@@ -58,15 +62,13 @@ const suggestSavingsGoalsFlow = ai.defineFlow(
     outputSchema: SuggestSavingsGoalsOutputSchema,
   },
   async input => {
-    const minimumSavingsGoal = input.monthlyIncome * 0.1;
-    const idealSavingsGoal = input.monthlyIncome * 0.2;
+    const suggestedSavingsGoal = input.monthlyIncome * (input.savingsPercentage / 100);
 
     const {output} = await prompt(input);
 
     return {
-      minimumSavingsGoal,
-      idealSavingsGoal,
-      aiSuggestions: output?.aiSuggestions || 'No suggestions available.',
+      suggestedSavingsGoal,
+      aiSuggestions: output?.aiSuggestions || 'No hay sugerencias disponibles.',
     };
   }
 );

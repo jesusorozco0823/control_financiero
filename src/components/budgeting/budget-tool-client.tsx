@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -25,6 +26,7 @@ import type { SuggestSavingsGoalsInput, SuggestSavingsGoalsOutput } from "@/ai/f
 
 const formSchema = z.object({
   monthlyIncome: z.coerce.number().positive({ message: "El ingreso mensual debe ser un número positivo." }),
+  savingsPercentage: z.coerce.number().min(1, "El porcentaje debe ser al menos 1.").max(100, "El porcentaje no puede ser mayor a 100."),
   spendingHabits: z.string().optional(),
 });
 
@@ -41,6 +43,7 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
     resolver: zodResolver(formSchema),
     defaultValues: {
       monthlyIncome: 1000,
+      savingsPercentage: 20,
       spendingHabits: "",
     },
   });
@@ -71,19 +74,34 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="monthlyIncome"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ingreso Mensual ($)</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="p. ej., 3000" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+               <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="monthlyIncome"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Ingreso Mensual ($)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="p. ej., 3000" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="savingsPercentage"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Porcentaje de Ahorro (%)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="p. ej., 20" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              </div>
               <FormField
                 control={form.control}
                 name="spendingHabits"
@@ -143,9 +161,8 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <h3 className="font-semibold">Metas de Ahorro</h3>
-                    <p className="text-sm">Mínimo (10%): <span className="font-bold">${results.minimumSavingsGoal.toLocaleString()}</span>/mes</p>
-                    <p className="text-sm">Ideal (20%): <span className="font-bold">${results.idealSavingsGoal.toLocaleString()}</span>/mes</p>
+                    <h3 className="font-semibold">Tu Meta de Ahorro Personalizada</h3>
+                    <p className="text-sm">Tu objetivo es ahorrar: <span className="font-bold">${results.suggestedSavingsGoal.toLocaleString()}</span>/mes</p>
                   </div>
                   <div>
                     <h3 className="font-semibold">Consejos de Presupuesto</h3>
