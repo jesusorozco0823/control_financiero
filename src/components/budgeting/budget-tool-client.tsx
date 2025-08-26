@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { SuggestSavingsGoalsInput, SuggestSavingsGoalsOutput } from "@/ai/flows/suggest-savings-goals";
 
 const formSchema = z.object({
-  monthlyIncome: z.coerce.number().positive({ message: "Monthly income must be a positive number." }),
+  monthlyIncome: z.coerce.number().positive({ message: "El ingreso mensual debe ser un número positivo." }),
   spendingHabits: z.string().optional(),
 });
 
@@ -54,7 +54,7 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
     } else {
       toast({
         variant: "destructive",
-        title: "Error Generating Suggestions",
+        title: "Error al Generar Sugerencias",
         description: response.error,
       });
     }
@@ -65,8 +65,8 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Your Financial Info</CardTitle>
-          <CardDescription>Provide your details to get personalized advice.</CardDescription>
+          <CardTitle className="font-headline">Tu Información Financiera</CardTitle>
+          <CardDescription>Proporciona tus datos para obtener consejos personalizados.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -76,9 +76,9 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
                 name="monthlyIncome"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monthly Income ($)</FormLabel>
+                    <FormLabel>Ingreso Mensual ($)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 3000" {...field} />
+                      <Input type="number" placeholder="p. ej., 3000" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -89,15 +89,15 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
                 name="spendingHabits"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Spending Habits (Optional)</FormLabel>
+                    <FormLabel>Hábitos de Gasto (Opcional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., I spend a lot on dining out, trying to save for a vacation..."
+                        placeholder="p. ej., Gasto mucho en salir a cenar, intento ahorrar para unas vacaciones..."
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      Describe your spending to get more tailored advice.
+                      Describe tus gastos para obtener consejos más personalizados.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -109,7 +109,7 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
                 ) : (
                   <Wand2 className="mr-2 h-4 w-4" />
                 )}
-                Generate Suggestions
+                Generar Sugerencias
               </Button>
             </form>
           </Form>
@@ -126,8 +126,8 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
               className="flex flex-col items-center gap-4 text-center text-muted-foreground"
             >
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
-              <p className="font-semibold">Our AI is crunching the numbers...</p>
-              <p>This may take a moment.</p>
+              <p className="font-semibold">Nuestra IA está procesando los números...</p>
+              <p>Esto puede tardar un momento.</p>
             </motion.div>
           )}
           {results && (
@@ -139,16 +139,16 @@ export default function BudgetToolClient({ getSuggestions }: BudgetToolClientPro
             >
               <Card className="bg-gradient-to-br from-primary/10 to-background">
                 <CardHeader>
-                  <CardTitle className="font-headline text-primary flex items-center gap-2"><Wand2/> AI-Powered Suggestions</CardTitle>
+                  <CardTitle className="font-headline text-primary flex items-center gap-2"><Wand2/> Sugerencias con IA</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <h3 className="font-semibold">Savings Goals</h3>
-                    <p className="text-sm">Minimum (10%): <span className="font-bold">${results.minimumSavingsGoal.toLocaleString()}</span>/month</p>
-                    <p className="text-sm">Ideal (20%): <span className="font-bold">${results.idealSavingsGoal.toLocaleString()}</span>/month</p>
+                    <h3 className="font-semibold">Metas de Ahorro</h3>
+                    <p className="text-sm">Mínimo (10%): <span className="font-bold">${results.minimumSavingsGoal.toLocaleString()}</span>/mes</p>
+                    <p className="text-sm">Ideal (20%): <span className="font-bold">${results.idealSavingsGoal.toLocaleString()}</span>/mes</p>
                   </div>
                   <div>
-                    <h3 className="font-semibold">Budgeting Advice</h3>
+                    <h3 className="font-semibold">Consejos de Presupuesto</h3>
                     <p className="text-sm text-muted-foreground whitespace-pre-wrap">{results.aiSuggestions}</p>
                   </div>
                 </CardContent>

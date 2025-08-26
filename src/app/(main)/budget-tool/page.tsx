@@ -17,9 +17,9 @@ export default function BudgetToolPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-headline text-2xl font-bold tracking-tight">AI Budget Tool</h1>
+        <h1 className="font-headline text-2xl font-bold tracking-tight">Herramienta de Presupuesto con IA</h1>
         <p className="text-muted-foreground">
-          Get personalized savings goals and budget advice powered by AI.
+          Obtén metas de ahorro personalizadas y consejos de presupuesto impulsados por IA.
         </p>
       </div>
       <BudgetToolClient getSuggestions={getSuggestions} />

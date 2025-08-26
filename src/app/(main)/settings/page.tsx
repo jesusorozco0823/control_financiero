@@ -77,26 +77,26 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-headline text-2xl font-bold tracking-tight">Settings</h1>
+        <h1 className="font-headline text-2xl font-bold tracking-tight">Configuración</h1>
         <p className="text-muted-foreground">
-          Manage your account, categories, and preferences.
+          Gestiona tu cuenta, categorías y preferencias.
         </p>
       </div>
 
       <Tabs defaultValue="categories" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="profile"><User className="mr-2 h-4 w-4"/>Profile</TabsTrigger>
-          <TabsTrigger value="categories"><ListTodo className="mr-2 h-4 w-4"/>Categories</TabsTrigger>
-          <TabsTrigger value="accounts"><Landmark className="mr-2 h-4 w-4"/>Accounts</TabsTrigger>
+          <TabsTrigger value="profile"><User className="mr-2 h-4 w-4"/>Perfil</TabsTrigger>
+          <TabsTrigger value="categories"><ListTodo className="mr-2 h-4 w-4"/>Categorías</TabsTrigger>
+          <TabsTrigger value="accounts"><Landmark className="mr-2 h-4 w-4"/>Cuentas</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Profile Settings</CardTitle>
-              <CardDescription>This is where you would manage your profile information.</CardDescription>
+              <CardTitle className="font-headline">Configuración de Perfil</CardTitle>
+              <CardDescription>Aquí es donde gestionarías la información de tu perfil.</CardDescription>
             </CardHeader>
             <CardContent>
-              <p>Profile management features are not yet implemented.</p>
+              <p>Las funciones de gestión de perfiles aún no están implementadas.</p>
             </CardContent>
           </Card>
         </TabsContent>
@@ -105,21 +105,21 @@ export default function SettingsPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="font-headline">Transaction Categories</CardTitle>
-                  <CardDescription>Organize your income and expenses.</CardDescription>
+                  <CardTitle className="font-headline">Categorías de Transacciones</CardTitle>
+                  <CardDescription>Organiza tus ingresos y gastos.</CardDescription>
                 </div>
-                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Add Category</Button>
+                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Añadir Categoría</Button>
               </div>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <h3 className="font-semibold mb-2">Income</h3>
+                        <h3 className="font-semibold mb-2">Ingresos</h3>
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead>Nombre</TableHead>
+                                    <TableHead className="text-right">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -135,12 +135,12 @@ export default function SettingsPage() {
                         </Table>
                     </div>
                      <div>
-                        <h3 className="font-semibold mb-2">Expenses</h3>
+                        <h3 className="font-semibold mb-2">Gastos</h3>
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead>Nombre</TableHead>
+                                    <TableHead className="text-right">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -164,19 +164,19 @@ export default function SettingsPage() {
             <CardHeader>
             <div className="flex items-center justify-between">
                 <div>
-                    <CardTitle className="font-headline">Financial Accounts</CardTitle>
-                    <CardDescription>Manage your bank accounts, credit cards, and cash.</CardDescription>
+                    <CardTitle className="font-headline">Cuentas Financieras</CardTitle>
+                    <CardDescription>Gestiona tus cuentas bancarias, tarjetas de crédito y efectivo.</CardDescription>
                 </div>
-                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Add Account</Button>
+                <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Añadir Cuenta</Button>
               </div>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Type</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead>Nombre</TableHead>
+                        <TableHead>Tipo</TableHead>
+                        <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -204,13 +204,13 @@ function CategoryActions() {
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
+                    <span className="sr-only">Abrir menú</span>
                     <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem>Edit</DropdownMenuItem>
-                <DropdownMenuItem>Delete</DropdownMenuItem>
+                <DropdownMenuItem>Editar</DropdownMenuItem>
+                <DropdownMenuItem>Eliminar</DropdownMenuItem>
             </DropdownMenuContent>
       </DropdownMenu>
     )

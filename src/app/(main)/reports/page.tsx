@@ -46,9 +46,9 @@ export default function ReportsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-headline text-2xl font-bold tracking-tight">Financial Reports</h1>
+        <h1 className="font-headline text-2xl font-bold tracking-tight">Reportes Financieros</h1>
         <p className="text-muted-foreground">
-          Analyze your income, expenses, and savings over time.
+          Analiza tus ingresos, gastos y ahorros a lo largo del tiempo.
         </p>
       </div>
       {loading ? (

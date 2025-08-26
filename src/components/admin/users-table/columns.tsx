@@ -26,11 +26,11 @@ export const columns: ColumnDef<AppUser>[] = [
   },
   {
     accessorKey: "displayName",
-    header: "Display Name",
+    header: "Nombre de Usuario",
   },
   {
     accessorKey: "role",
-    header: "Role",
+    header: "Rol",
     cell: ({ row }) => {
       const role = row.getValue("role") as string;
       return <Badge variant={role === 'admin' ? 'default' : 'secondary'}>{role}</Badge>
@@ -38,7 +38,7 @@ export const columns: ColumnDef<AppUser>[] = [
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: "Estado",
     cell: ({ row }) => {
       const status = row.getValue("status") as string;
       return <Badge variant={status === 'active' ? 'success' : 'destructive'}>{status}</Badge>
@@ -46,7 +46,7 @@ export const columns: ColumnDef<AppUser>[] = [
   },
   {
     accessorKey: "lastLogin",
-    header: "Last Login",
+    header: "Último Acceso",
   },
   {
     id: "actions",
@@ -57,20 +57,20 @@ export const columns: ColumnDef<AppUser>[] = [
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">Abrir menú</span>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => navigator.clipboard.writeText(user.uid)}
             >
-              Copy user ID
+              Copiar ID de usuario
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Edit role</DropdownMenuItem>
-            <DropdownMenuItem>{user.status === 'active' ? 'Disable' : 'Enable'} user</DropdownMenuItem>
+            <DropdownMenuItem>Editar rol</DropdownMenuItem>
+            <DropdownMenuItem>{user.status === 'active' ? 'Desactivar' : 'Activar'} usuario</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )

@@ -11,8 +11,8 @@ export function EvolutionChart({ data }: EvolutionChartProps) {
   return (
     <Card>
         <CardHeader>
-            <CardTitle className="font-headline">Income vs Expenses</CardTitle>
-            <CardDescription>Evolution over the last 7 months.</CardDescription>
+            <CardTitle className="font-headline">Ingresos vs Gastos</CardTitle>
+            <CardDescription>Evolución en los últimos 7 meses.</CardDescription>
         </CardHeader>
         <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -40,8 +40,8 @@ export function EvolutionChart({ data }: EvolutionChartProps) {
                     }}
                 />
                 <Legend />
-                <Bar dataKey="income" name="Income" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expenses" name="Expenses" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="income" name="Ingresos" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expenses" name="Gastos" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
                 </BarChart>
             </ResponsiveContainer>
       </CardContent>

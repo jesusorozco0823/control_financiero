@@ -9,13 +9,13 @@ export default function NotFound() {
             <Frown className="h-10 w-10" />
         </div>
         <h1 className="font-headline text-4xl font-bold tracking-tight text-primary md:text-6xl">
-            404 - Page Not Found
+            404 - Página No Encontrada
         </h1>
         <p className="mt-4 max-w-md text-lg text-muted-foreground">
-            Oops! The page you are looking for does not exist. It might have been moved or deleted.
+            ¡Ups! La página que buscas no existe. Puede que haya sido movida o eliminada.
         </p>
         <Button asChild className="mt-8">
-            <Link href="/dashboard">Go Back to Dashboard</Link>
+            <Link href="/dashboard">Volver al Panel</Link>
         </Button>
     </div>
   );

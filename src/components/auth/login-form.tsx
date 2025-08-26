@@ -24,10 +24,10 @@ import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   email: z.string().email({
-    message: "Please enter a valid email address.",
+    message: "Por favor, introduce una dirección de correo electrónico válida.",
   }),
   password: z.string().min(6, {
-    message: "Password must be at least 6 characters.",
+    message: "La contraseña debe tener al menos 6 caracteres.",
   }),
 });
 
@@ -49,24 +49,24 @@ export function LoginForm() {
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
-        title: "Login Successful",
-        description: "Welcome back!",
+        title: "Inicio de Sesión Exitoso",
+        description: "¡Bienvenido de nuevo!",
       });
       router.push('/dashboard');
     } catch (error: any) {
       console.error("Authentication error:", error);
       const errorCode = error.code;
-      let errorMessage = "An unknown error occurred.";
+      let errorMessage = "Ocurrió un error desconocido.";
 
       if (errorCode === 'auth/user-not-found' || errorCode === 'auth/wrong-password' || errorCode === 'auth/invalid-credential') {
-        errorMessage = "Invalid email or password. Please try again.";
+        errorMessage = "Email o contraseña no válidos. Por favor, inténtalo de nuevo.";
       } else if (errorCode === 'auth/invalid-email') {
-        errorMessage = "Please enter a valid email address.";
+        errorMessage = "Por favor, introduce una dirección de correo electrónico válida.";
       }
 
       toast({
         variant: "destructive",
-        title: "Login Failed",
+        title: "Fallo en el Inicio de Sesión",
         description: errorMessage,
       });
     } finally {
@@ -84,7 +84,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="name@example.com" {...field} />
+                <Input placeholder="nombre@ejemplo.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -95,7 +95,7 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>Contraseña</FormLabel>
               <FormControl>
                 <Input type="password" placeholder="••••••••" {...field} />
               </FormControl>
@@ -105,7 +105,7 @@ export function LoginForm() {
         />
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Sign In
+          Iniciar Sesión
         </Button>
       </form>
     </Form>

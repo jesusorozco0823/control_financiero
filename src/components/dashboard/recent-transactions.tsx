@@ -17,13 +17,13 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">Recent Transactions</CardTitle>
-        <CardDescription>A quick look at your latest activity.</CardDescription>
+        <CardTitle className="font-headline">Transacciones Recientes</CardTitle>
+        <CardDescription>Un vistazo rápido a tu última actividad.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           {transactions.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">No transactions found.</p>
+            <p className="text-sm text-muted-foreground text-center py-8">No se encontraron transacciones.</p>
           ) : (
             transactions.map((transaction) => (
               <div key={transaction.id} className="flex items-center">

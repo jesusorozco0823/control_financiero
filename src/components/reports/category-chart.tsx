@@ -45,7 +45,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
   if (chartData.length === 0) {
     return (
         <div className="flex items-center justify-center h-[250px] text-muted-foreground">
-            No expense data for this period.
+            No hay datos de gastos para este período.
         </div>
     )
   }

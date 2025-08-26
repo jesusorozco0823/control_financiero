@@ -27,15 +27,15 @@ export function UserNav() {
     try {
       await signOut(auth);
       toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
+        title: "Sesión Cerrada",
+        description: "Has cerrado sesión exitosamente.",
       });
       router.push('/');
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Logout Failed",
-        description: "Something went wrong. Please try again.",
+        title: "Error al Cerrar Sesión",
+        description: "Algo salió mal. Por favor, inténtalo de nuevo.",
       });
     }
   };
@@ -53,7 +53,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName ?? 'User'}</p>
+            <p className="text-sm font-medium leading-none">{user?.displayName ?? 'Usuario'}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user?.email ?? 'user@example.com'}
             </p>
@@ -63,13 +63,13 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => router.push('/settings')}>
             <Settings className="mr-2 h-4 w-4" />
-            <span>Settings</span>
+            <span>Configuración</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>Cerrar sesión</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

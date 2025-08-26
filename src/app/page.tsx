@@ -12,7 +12,7 @@ export default function LoginPage() {
           <h1 className="font-headline text-3xl font-bold text-primary">
             FinTrack Lite
           </h1>
-          <p className="text-muted-foreground">Welcome back! Please sign in.</p>
+          <p className="text-muted-foreground">¡Bienvenido de nuevo! Por favor, inicia sesión.</p>
         </div>
         <LoginForm />
       </div>

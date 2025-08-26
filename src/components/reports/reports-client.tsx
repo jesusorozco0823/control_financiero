@@ -38,13 +38,13 @@ export default function ReportsClient({ data }: ReportsClientProps) {
         <div className="w-[180px]">
             <Select value={period} onValueChange={setPeriod}>
                 <SelectTrigger>
-                    <SelectValue placeholder="Select period" />
+                    <SelectValue placeholder="Seleccionar período" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="last-7-days">Last 7 days</SelectItem>
-                    <SelectItem value="last-30-days">Last 30 days</SelectItem>
-                    <SelectItem value="last-90-days">Last 90 days</SelectItem>
-                    <SelectItem value="this-year">This Year</SelectItem>
+                    <SelectItem value="last-7-days">Últimos 7 días</SelectItem>
+                    <SelectItem value="last-30-days">Últimos 30 días</SelectItem>
+                    <SelectItem value="last-90-days">Últimos 90 días</SelectItem>
+                    <SelectItem value="this-year">Este Año</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -52,29 +52,29 @@ export default function ReportsClient({ data }: ReportsClientProps) {
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <OverviewCard
-          title="Total Income"
+          title="Ingresos Totales"
           value={`$${totalIncome.toLocaleString()}`}
           icon={TrendingUp}
-          description="Income in selected period"
+          description="Ingresos en el período seleccionado"
         />
         <OverviewCard
-          title="Total Expenses"
+          title="Gastos Totales"
           value={`$${totalExpenses.toLocaleString()}`}
           icon={TrendingDown}
-          description="Expenses in selected period"
+          description="Gastos en el período seleccionado"
         />
         <OverviewCard
-          title="Net Savings"
+          title="Ahorro Neto"
           value={`$${netSavings.toLocaleString()}`}
           icon={Wallet}
-          description="Income minus expenses"
+          description="Ingresos menos gastos"
         />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Expense Breakdown</CardTitle>
-          <CardDescription>How your expenses are distributed across categories.</CardDescription>
+          <CardTitle className="font-headline">Desglose de Gastos</CardTitle>
+          <CardDescription>Cómo se distribuyen tus gastos por categoría.</CardDescription>
         </CardHeader>
         <CardContent>
           <CategoryChart data={expenseData} />

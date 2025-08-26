@@ -88,42 +88,42 @@ export default function DashboardPage() {
        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
             <h1 className="font-headline text-2xl font-bold tracking-tight">
-            Welcome Back!
+            ¡Bienvenido de nuevo!
             </h1>
             <p className="text-muted-foreground">
-            Here's a summary of your financial activity.
+            Aquí tienes un resumen de tu actividad financiera.
             </p>
         </div>
         <Button>
             <PlusCircle className="mr-2" />
-            New Transaction
+            Nueva Transacción
         </Button>
       </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <OverviewCard
-          title="Total Income"
+          title="Ingresos Totales"
           value={`$${totalIncome.toLocaleString()}`}
           icon={TrendingUp}
-          description="Total income this month"
+          description="Ingresos totales este mes"
         />
         <OverviewCard
-          title="Total Expenses"
+          title="Gastos Totales"
           value={`$${totalExpenses.toLocaleString()}`}
           icon={TrendingDown}
-          description="Total expenses this month"
+          description="Gastos totales este mes"
         />
         <OverviewCard
-          title="Balance"
+          title="Saldo"
           value={`$${balance.toLocaleString()}`}
           icon={Wallet}
-          description="Your current balance"
+          description="Tu saldo actual"
         />
         <OverviewCard
-          title="Savings Goal"
+          title="Meta de Ahorro"
           value="$500 / $1000"
           icon={DollarSign}
-          description="Progress towards your goal"
+          description="Progreso hacia tu meta"
           isProgress
           progress={50}
         />

@@ -72,20 +72,20 @@ export default function SavingsGoalsPage() {
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="font-headline text-2xl font-bold tracking-tight">Savings Goals</h1>
+          <h1 className="font-headline text-2xl font-bold tracking-tight">Metas de Ahorro</h1>
           <p className="text-muted-foreground">
-            Set and track your monthly savings goals to build a better financial future.
+            Establece y sigue tus metas de ahorro mensuales para construir un mejor futuro financiero.
           </p>
         </div>
         
         {savingsGoals.length === 0 ? (
             <Card className="text-center py-12">
                 <CardHeader>
-                    <CardTitle className="font-headline">No Savings Goals Found</CardTitle>
-                    <CardDescription>Get started by creating your first savings goal.</CardDescription>
+                    <CardTitle className="font-headline">No se Encontraron Metas de Ahorro</CardTitle>
+                    <CardDescription>Empieza creando tu primera meta de ahorro.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button><PlusCircle className="mr-2 h-4 w-4"/>Create New Goal</Button>
+                    <Button><PlusCircle className="mr-2 h-4 w-4"/>Crear Nueva Meta</Button>
                 </CardContent>
             </Card>
         ) : (
@@ -97,22 +97,22 @@ export default function SavingsGoalsPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <CardTitle className="font-headline flex items-center gap-2">
-                                        <Goal /> Current Month's Goal
+                                        <Goal /> Meta del Mes Actual
                                         </CardTitle>
-                                        <CardDescription>Your savings progress for {currentGoal?.month}.</CardDescription>
+                                        <CardDescription>Tu progreso de ahorro para {currentGoal?.month}.</CardDescription>
                                     </div>
-                                    <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Edit Goal</Button>
+                                    <Button size="sm"><PlusCircle className="mr-2 h-4 w-4"/>Editar Meta</Button>
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="flex justify-between items-baseline">
                                     <p className="text-2xl font-bold">${currentGoal?.actualSaved.toLocaleString()}</p>
-                                    <p className="text-muted-foreground">of ${currentGoal?.goalAmount.toLocaleString()}</p>
+                                    <p className="text-muted-foreground">de ${currentGoal?.goalAmount.toLocaleString()}</p>
                                 </div>
                                 <Progress value={progress} />
                                 <div className="text-xs text-muted-foreground flex justify-between">
-                                    <span>{progress.toFixed(0)}% complete</span>
-                                    <span>{currentGoal && currentGoal.goalAmount - currentGoal.actualSaved > 0 ? `$${(currentGoal.goalAmount - currentGoal.actualSaved).toLocaleString()} to go` : "Goal reached!"}</span>
+                                    <span>{progress.toFixed(0)}% completado</span>
+                                    <span>{currentGoal && currentGoal.goalAmount - currentGoal.actualSaved > 0 ? `$${(currentGoal.goalAmount - currentGoal.actualSaved).toLocaleString()} para alcanzar` : "¡Meta alcanzada!"}</span>
                                 </div>
                             </CardContent>
                         </Card>
@@ -122,18 +122,18 @@ export default function SavingsGoalsPage() {
                             <CardHeader>
                                 <CardTitle className="font-headline flex items-center gap-2">
                                     <TrendingUp/>
-                                    Goal Suggestion
+                                    Sugerencia de Meta
                                 </CardTitle>
-                                {currentGoal && <CardDescription>Based on your income of ${currentGoal.monthlyIncome.toLocaleString()}.</CardDescription>}
+                                {currentGoal && <CardDescription>Basado en tus ingresos de ${currentGoal.monthlyIncome.toLocaleString()}.</CardDescription>}
                             </CardHeader>
                             <CardContent>
                                 {currentGoal ? (
                                     <div className="space-y-2 text-sm">
-                                        <p>Minimum (10%): <span className="font-semibold">${(currentGoal.monthlyIncome * 0.1).toLocaleString()}</span></p>
+                                        <p>Mínimo (10%): <span className="font-semibold">${(currentGoal.monthlyIncome * 0.1).toLocaleString()}</span></p>
                                         <p>Ideal (20%): <span className="font-semibold">${(currentGoal.monthlyIncome * 0.2).toLocaleString()}</span></p>
                                     </div>
                                 ) : (
-                                    <p className="text-sm text-muted-foreground">No income data available.</p>
+                                    <p className="text-sm text-muted-foreground">No hay datos de ingresos disponibles.</p>
                                 )}
                             </CardContent>
                         </Card>
@@ -142,18 +142,18 @@ export default function SavingsGoalsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">Savings History</CardTitle>
-                        <CardDescription>Review your past performance and stay motivated.</CardDescription>
+                        <CardTitle className="font-headline">Historial de Ahorros</CardTitle>
+                        <CardDescription>Revisa tu rendimiento pasado y mantente motivado.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Month</TableHead>
-                                    <TableHead>Goal</TableHead>
-                                    <TableHead>Saved</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Compliance</TableHead>
+                                    <TableHead>Mes</TableHead>
+                                    <TableHead>Meta</TableHead>
+                                    <TableHead>Ahorrado</TableHead>
+                                    <TableHead>Estado</TableHead>
+                                    <TableHead>Cumplimiento</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>

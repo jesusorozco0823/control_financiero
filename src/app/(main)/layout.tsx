@@ -54,27 +54,27 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     try {
       await signOut(auth);
       toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
+        title: "Sesión Cerrada",
+        description: "Has cerrado sesión exitosamente.",
       });
       router.push('/');
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Logout Failed",
-        description: "Something went wrong. Please try again.",
+        title: "Error al Cerrar Sesión",
+        description: "Algo salió mal. Por favor, inténtalo de nuevo.",
       });
     }
   };
 
   const navItems = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/transactions', label: 'Transactions', icon: ArrowRightLeft },
-    { href: '/goals', label: 'Savings Goals', icon: Goal },
-    { href: '/budget-tool', label: 'AI Budget Tool', icon: Wand2 },
-    { href: '/reports', label: 'Reports', icon: LineChart },
-    { href: '/settings', label: 'Settings', icon: Settings },
-    { href: '/admin/users', label: 'Manage Users', icon: Shield, adminOnly: true },
+    { href: '/dashboard', label: 'Panel', icon: LayoutDashboard },
+    { href: '/transactions', label: 'Transacciones', icon: ArrowRightLeft },
+    { href: '/goals', label: 'Metas de Ahorro', icon: Goal },
+    { href: '/budget-tool', label: 'Presupuesto IA', icon: Wand2 },
+    { href: '/reports', label: 'Reportes', icon: LineChart },
+    { href: '/settings', label: 'Configuración', icon: Settings },
+    { href: '/admin/users', label: 'Gestionar Usuarios', icon: Shield, adminOnly: true },
   ];
 
   if (isLoading) {
@@ -136,7 +136,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 <SidebarMenuItem>
                     <SidebarMenuButton onClick={handleLogout}>
                         <LogOut/>
-                        <span>Logout</span>
+                        <span>Cerrar Sesión</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>

@@ -38,9 +38,9 @@ export default function TransactionsPage() {
     return (
         <div className="flex flex-col gap-6">
             <div>
-                <h1 className="font-headline text-2xl font-bold tracking-tight">Transactions</h1>
+                <h1 className="font-headline text-2xl font-bold tracking-tight">Transacciones</h1>
                 <p className="text-muted-foreground">
-                    View and manage all your income and expenses.
+                    Visualiza y gestiona todos tus ingresos y gastos.
                 </p>
             </div>
             {loading ? (
