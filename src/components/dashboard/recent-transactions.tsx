@@ -22,25 +22,29 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {transactions.map((transaction) => (
-            <div key={transaction.id} className="flex items-center">
-              <Avatar className="h-9 w-9">
-                <AvatarFallback className="bg-secondary text-secondary-foreground">
-                    {getCategoryIcon(transaction.category)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="ml-4 space-y-1">
-                <p className="text-sm font-medium leading-none">{transaction.description}</p>
-                <p className="text-sm text-muted-foreground">{transaction.date}</p>
+          {transactions.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-8">No transactions found.</p>
+          ) : (
+            transactions.map((transaction) => (
+              <div key={transaction.id} className="flex items-center">
+                <Avatar className="h-9 w-9">
+                  <AvatarFallback className="bg-secondary text-secondary-foreground">
+                      {getCategoryIcon(transaction.category)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="ml-4 space-y-1">
+                  <p className="text-sm font-medium leading-none">{transaction.description}</p>
+                  <p className="text-sm text-muted-foreground">{transaction.date}</p>
+                </div>
+                <div className={cn(
+                  "ml-auto font-medium",
+                  transaction.type === 'income' ? 'text-success' : 'text-destructive'
+                )}>
+                  {transaction.type === 'income' ? '+' : '-'}${transaction.amount.toLocaleString()}
+                </div>
               </div>
-              <div className={cn(
-                "ml-auto font-medium",
-                transaction.type === 'income' ? 'text-success' : 'text-destructive'
-              )}>
-                {transaction.type === 'income' ? '+' : '-'}${transaction.amount.toLocaleString()}
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </CardContent>
     </Card>

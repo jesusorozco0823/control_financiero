@@ -1,12 +1,52 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import { collection, query, getDocs } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { OverviewCard } from '@/components/dashboard/overview-card';
 import { EvolutionChart } from '@/components/dashboard/evolution-chart';
 import { RecentTransactions } from '@/components/dashboard/recent-transactions';
-import { DollarSign, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
-import { transactions, evolutionData } from '@/lib/data';
+import { DollarSign, TrendingUp, TrendingDown, Wallet, PlusCircle } from 'lucide-react';
+import { evolutionData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { Transaction } from '@/lib/types';
 
 export default function DashboardPage() {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      const user = auth.currentUser;
+      if (user) {
+        try {
+          const q = query(collection(db, `users/${user.uid}/transactions`));
+          const querySnapshot = await getDocs(q);
+          const transactionsData = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as Transaction[];
+          setTransactions(transactionsData);
+        } catch (error) {
+          console.error("Error fetching transactions: ", error);
+        }
+      }
+      setLoading(false);
+    };
+
+    const unsubscribe = auth.onAuthStateChanged(user => {
+        if (user) {
+            fetchTransactions();
+        } else {
+            setLoading(false);
+        }
+    });
+    
+    return () => unsubscribe();
+  }, []);
+
   const totalIncome = transactions
     .filter((t) => t.type === 'income')
     .reduce((acc, t) => acc + t.amount, 0);
@@ -14,6 +54,34 @@ export default function DashboardPage() {
     .filter((t) => t.type === 'expense')
     .reduce((acc, t) => acc + t.amount, 0);
   const balance = totalIncome - totalExpenses;
+
+  if (loading) {
+    return (
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <Skeleton className="h-8 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64" />
+                </div>
+                <Skeleton className="h-10 w-40" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Skeleton className="h-32" />
+                <Skeleton className="h-32" />
+                <Skeleton className="h-32" />
+                <Skeleton className="h-32" />
+            </div>
+             <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                <div className="lg:col-span-3">
+                    <Skeleton className="h-80" />
+                </div>
+                <div className="lg:col-span-2">
+                    <Skeleton className="h-80" />
+                </div>
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
