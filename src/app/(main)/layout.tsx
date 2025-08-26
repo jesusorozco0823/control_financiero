@@ -29,7 +29,7 @@ import { auth } from '@/lib/firebase';
 import { signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getUserRole } from '@/lib/firestore-service';
+import { onUserDocumentChange } from '@/lib/firestore-service';
 import type { AppUser } from '@/lib/types';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -41,18 +41,34 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
       if (!user) {
         router.push('/');
-      } else {
-        setUser(user);
-        const role = await getUserRole(user.uid);
-        setUserRole(role);
-        setIsLoading(false);
+        return;
       }
+      
+      setUser(user);
+      setIsLoading(true); // Start loading when user is found
+
+      // Set up a real-time listener for the user's document
+      const unsubscribeUserDoc = onUserDocumentChange(user.uid, (userData) => {
+        if (userData) {
+          setUserRole(userData.role);
+        } else {
+          // Handle case where user document might not exist yet or is deleted
+          setUserRole('user');
+        }
+        setIsLoading(false);
+      });
+
+      // Cleanup function for the user document listener
+      return () => {
+        unsubscribeUserDoc();
+      };
     });
 
-    return () => unsubscribe();
+    // Cleanup function for the auth state listener
+    return () => unsubscribeAuth();
   }, [router]);
 
 

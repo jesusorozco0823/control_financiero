@@ -2,7 +2,7 @@
 "use server";
 
 import { db } from "./firebase";
-import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query, getDoc } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query, getDoc, onSnapshot } from "firebase/firestore";
 import type { Category, Account, Transaction, SavingsGoal, AppUser } from "./types";
 
 // Helper function to get the user's subcollection reference
@@ -24,6 +24,23 @@ export const getUserRole = async (userId: string): Promise<AppUser['role']> => {
         return 'user'; // Default to 'user' on error
     }
 }
+
+export const onUserDocumentChange = (userId: string, callback: (user: AppUser | null) => void) => {
+  const userRef = doc(db, 'users', userId);
+  return onSnapshot(userRef, (docSnap) => {
+    if (docSnap.exists()) {
+      callback({ uid: docSnap.id, ...docSnap.data() } as AppUser);
+    } else {
+      // The document does not exist, so we can't determine a role.
+      // The calling function should handle this, e.g., by defaulting to 'user'.
+      callback(null);
+    }
+  }, (error) => {
+    console.error("Error listening to user document:", error);
+    callback(null);
+  });
+};
+
 
 export const updateUserRole = async (userId: string, role: AppUser['role']) => {
     const userRef = doc(db, "users", userId);
