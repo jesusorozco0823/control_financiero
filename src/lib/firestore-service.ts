@@ -2,8 +2,8 @@
 "use server";
 
 import { db } from "./firebase";
-import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
-import type { Category, Account } from "./types";
+import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query } from "firebase/firestore";
+import type { Category, Account, Transaction } from "./types";
 
 // Helper function to get the user's subcollection reference
 const getUserSubcollection = (userId: string, collectionName: string) => {
@@ -43,4 +43,32 @@ export const deleteAccount = async (userId: string, accountId: string) => {
   await deleteDoc(accountRef);
 };
 
+// Transaction Service
+export const addTransaction = async (userId: string, transaction: Omit<Transaction, 'id'>) => {
+  const transactionsCol = getUserSubcollection(userId, "transactions");
+  await addDoc(transactionsCol, { ...transaction, createdAt: serverTimestamp() });
+};
+
+export const updateTransaction = async (userId: string, transactionId: string, transaction: Partial<Omit<Transaction, 'id'>>) => {
+  const transactionRef = doc(db, "users", userId, "transactions", transactionId);
+  await updateDoc(transactionRef, { ...transaction, updatedAt: serverTimestamp() });
+};
+
+export const deleteTransaction = async (userId: string, transactionId: string) => {
+  const transactionRef = doc(db, "users", userId, "transactions", transactionId);
+  await deleteDoc(transactionRef);
+};
+
+// Fetch user-specific data for forms
+export const getCategories = async (userId: string): Promise<Category[]> => {
+    const categoriesQuery = query(getUserSubcollection(userId, "categories"));
+    const snapshot = await getDocs(categoriesQuery);
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Category));
+}
+
+export const getAccounts = async (userId: string): Promise<Account[]> => {
+    const accountsQuery = query(getUserSubcollection(userId, "accounts"));
+    const snapshot = await getDocs(accountsQuery);
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Account));
+}
     

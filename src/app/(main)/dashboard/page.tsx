@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, query, getDocs } from 'firebase/firestore';
+import { collection, query, getDocs, onSnapshot, orderBy } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { OverviewCard } from '@/components/dashboard/overview-card';
 import { EvolutionChart } from '@/components/dashboard/evolution-chart';
@@ -12,35 +12,51 @@ import { evolutionData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Transaction } from '@/lib/types';
+import { AddEditTransactionDialog } from "@/components/transactions/add-edit-transaction-dialog";
+import { getCategories, getAccounts } from '@/lib/firestore-service';
+import type { Category, Account } from '@/lib/types';
 
 export default function DashboardPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+
+  const fetchDependencies = async (userId: string) => {
+    try {
+      const [categoriesData, accountsData] = await Promise.all([
+        getCategories(userId),
+        getAccounts(userId),
+      ]);
+      setCategories(categoriesData);
+      setAccounts(accountsData);
+    } catch (error) {
+      console.error("Error fetching dependencies: ", error);
+    }
+  };
 
   useEffect(() => {
-    const fetchTransactions = async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          const q = query(collection(db, `users/${user.uid}/transactions`));
-          const querySnapshot = await getDocs(q);
-          const transactionsData = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-          })) as Transaction[];
-          setTransactions(transactionsData);
-        } catch (error) {
-          console.error("Error fetching transactions: ", error);
-        }
-      }
-      setLoading(false);
-    };
-
     const unsubscribe = auth.onAuthStateChanged(user => {
         if (user) {
-            fetchTransactions();
+            setLoading(true);
+            fetchDependencies(user.uid);
+            const q = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
+            const unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
+              const transactionsData = querySnapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+              })) as Transaction[];
+              setTransactions(transactionsData);
+              setLoading(false);
+            }, (error) => {
+              console.error("Error fetching transactions: ", error);
+              setLoading(false);
+            });
+            return () => unsubscribeSnapshot();
         } else {
             setLoading(false);
+            setTransactions([]);
         }
     });
     
@@ -94,7 +110,7 @@ export default function DashboardPage() {
             Aquí tienes un resumen de tu actividad financiera.
             </p>
         </div>
-        <Button>
+        <Button onClick={() => setIsDialogOpen(true)}>
             <PlusCircle className="mr-2" />
             Nueva Transacción
         </Button>
@@ -137,6 +153,13 @@ export default function DashboardPage() {
           <RecentTransactions transactions={transactions.slice(0, 5)} />
         </div>
       </div>
+      <AddEditTransactionDialog
+        isOpen={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        onSave={() => setIsDialogOpen(false)}
+        categories={categories}
+        accounts={accounts}
+      />
     </div>
   );
 }

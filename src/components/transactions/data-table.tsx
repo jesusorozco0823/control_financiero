@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -23,15 +24,22 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { Category, Account } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  onTransactionUpdate: () => void;
+  categories: Category[];
+  accounts: Account[];
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  onTransactionUpdate,
+  categories,
+  accounts,
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -49,6 +57,11 @@ export function DataTable<TData, TValue>({
       sorting,
       columnFilters,
     },
+    meta: {
+      onTransactionUpdate,
+      categories,
+      accounts
+    }
   })
 
   return (
