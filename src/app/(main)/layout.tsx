@@ -26,26 +26,34 @@ import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/shared/user-nav';
 import { auth } from '@/lib/firebase';
-import { signOut, onAuthStateChanged } from 'firebase/auth';
+import { signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getUserRole } from '@/lib/firestore-service';
+import type { AppUser } from '@/lib/types';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
+  const [userRole, setUserRole] = useState<AppUser['role'] | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (!user) {
         router.push('/');
       } else {
+        fetchUserRole(user);
         setIsLoading(false);
       }
     });
+    
+    async function fetchUserRole(user: User) {
+        const role = await getUserRole(user.uid);
+        setUserRole(role);
+    }
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, [router]);
 
@@ -75,7 +83,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/reports', label: 'Reportes', icon: LineChart },
     { href: '/settings', label: 'Configuración', icon: Settings },
     { href: '/admin/users', label: 'Gestionar Usuarios', icon: Shield, adminOnly: true },
-  ];
+  ].filter(item => !item.adminOnly || (item.adminOnly && userRole === 'admin'));
 
   if (isLoading) {
     return (
@@ -117,7 +125,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
-               // TODO: Hide adminOnly items from non-admin users
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   onClick={() => router.push(item.href)}
