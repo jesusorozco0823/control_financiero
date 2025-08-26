@@ -10,6 +10,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
+  SidebarMenuSkeleton,
 } from '@/components/ui/sidebar';
 import {
   LayoutDashboard,
@@ -21,17 +22,33 @@ import {
   Goal,
   LineChart,
 } from 'lucide-react';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/shared/user-nav';
 import { auth } from '@/lib/firebase';
-import { signOut } from 'firebase/auth';
+import { signOut, onAuthStateChanged } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        router.push('/');
+      } else {
+        setIsLoading(false);
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, [router]);
+
 
   const handleLogout = async () => {
     try {
@@ -58,6 +75,28 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/reports', label: 'Reports', icon: LineChart },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
+
+  if (isLoading) {
+    return (
+        <div className="flex min-h-screen">
+            <div className="hidden md:flex flex-col gap-4 border-r p-2 bg-card" style={{ width: '16rem' }}>
+                <div className="flex items-center gap-2 p-2">
+                    <Skeleton className="h-10 w-10 rounded-lg" />
+                    <div className="flex flex-col gap-1">
+                        <Skeleton className="h-4 w-24" />
+                    </div>
+                </div>
+                <div className="flex flex-col gap-2 p-2">
+                    {[...Array(6)].map((_, i) => <SidebarMenuSkeleton key={i} showIcon />)}
+                </div>
+            </div>
+            <div className="flex-1 p-6">
+                <Skeleton className="h-8 w-48 mb-6" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+    );
+  }
 
   return (
     <SidebarProvider>
