@@ -24,10 +24,31 @@ import {
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/shared/user-nav';
+import { auth } from '@/lib/firebase';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "Something went wrong. Please try again.",
+      });
+    }
+  };
 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -72,7 +93,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <div className="mt-auto p-4">
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => router.push('/')}>
+                    <SidebarMenuButton onClick={handleLogout}>
                         <LogOut/>
                         <span>Logout</span>
                     </SidebarMenuButton>
