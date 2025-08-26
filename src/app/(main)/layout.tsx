@@ -14,10 +14,11 @@ import {
 import {
   LayoutDashboard,
   ArrowRightLeft,
-  Goal,
+  Wand2,
   Settings,
   PiggyBank,
   LogOut,
+  Goal,
 } from 'lucide-react';
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -30,7 +31,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/transactions', label: 'Transactions', icon: ArrowRightLeft },
-    { href: '/budget-tool', label: 'AI Budget Tool', icon: Goal },
+    { href: '/goals', label: 'Savings Goals', icon: Goal },
+    { href: '/budget-tool', label: 'AI Budget Tool', icon: Wand2 },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
 

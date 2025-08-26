@@ -1,4 +1,4 @@
-import type { Transaction, Category, Account } from './types';
+import type { Transaction, Category, Account, SavingsGoal } from './types';
 import {
   Landmark,
   PiggyBank,
@@ -54,4 +54,12 @@ export const evolutionData = [
   { month: 'May', income: 5890, expenses: 2181 },
   { month: 'Jun', income: 4390, expenses: 2500 },
   { month: 'Jul', income: 5490, expenses: 2100 },
+];
+
+export const savingsGoals: SavingsGoal[] = [
+    { id: 'goal1', month: 'July 2024', monthlyIncome: 5250, goalPercentage: 20, goalAmount: 1050, actualSaved: 800, status: 'pending' },
+    { id: 'goal2', month: 'June 2024', monthlyIncome: 5000, goalPercentage: 20, goalAmount: 1000, actualSaved: 1100, status: 'achieved' },
+    { id: 'goal3', month: 'May 2024', monthlyIncome: 5000, goalPercentage: 15, goalAmount: 750, actualSaved: 750, status: 'achieved' },
+    { id: 'goal4', month: 'April 2024', monthlyIncome: 4800, goalPercentage: 20, goalAmount: 960, actualSaved: 800, status: 'missed' },
+    { id: 'goal5', month: 'March 2024', monthlyIncome: 4800, goalPercentage: 15, goalAmount: 720, actualSaved: 850, status: 'achieved' },
 ];
