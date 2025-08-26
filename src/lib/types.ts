@@ -9,7 +9,7 @@ export type Transaction = {
 };
 
 export type Category = {
-  id: string;
+  id?: string;
   name: string;
   type: 'income' | 'expense';
   icon: React.ComponentType<{ className?: string }>;

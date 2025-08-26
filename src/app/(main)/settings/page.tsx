@@ -1,8 +1,13 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
+import { collection, query, getDocs } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { categories, accounts } from "@/lib/data";
 import { MoreHorizontal, PlusCircle, User, ListTodo, Landmark } from "lucide-react";
 import {
   DropdownMenu,
@@ -10,8 +15,65 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { Category, Account } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import { categories as defaultCategories } from "@/lib/data";
 
 export default function SettingsPage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const user = auth.currentUser;
+      if (user) {
+        try {
+          // Fetch Categories
+          const categoriesQuery = query(collection(db, `users/${user.uid}/categories`));
+          const categoriesSnapshot = await getDocs(categoriesQuery);
+          const categoriesData = categoriesSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const defaultCategory = defaultCategories.find(c => c.name === data.name);
+            return {
+              id: doc.id,
+              icon: defaultCategory?.icon || ListTodo,
+              ...data
+            } as Category;
+          });
+          setCategories(categoriesData);
+
+          // Fetch Accounts
+          const accountsQuery = query(collection(db, `users/${user.uid}/accounts`));
+          const accountsSnapshot = await getDocs(accountsQuery);
+          const accountsData = accountsSnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as Account[];
+          setAccounts(accountsData);
+
+        } catch (error) {
+          console.error("Error fetching settings data: ", error);
+        }
+      }
+      setLoading(false);
+    };
+
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      if (user) {
+        fetchData();
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return <SettingsSkeleton />;
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -137,7 +199,6 @@ export default function SettingsPage() {
   );
 }
 
-
 function CategoryActions() {
     return (
         <DropdownMenu>
@@ -153,4 +214,39 @@ function CategoryActions() {
             </DropdownMenuContent>
       </DropdownMenu>
     )
+}
+
+function SettingsSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Skeleton className="h-8 w-48 mb-2" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <div className="w-full">
+        <Skeleton className="h-10 w-full mb-2 grid grid-cols-3" />
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <Skeleton className="h-6 w-56 mb-2" />
+                <Skeleton className="h-4 w-72" />
+              </div>
+              <Skeleton className="h-9 w-32" />
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <Skeleton className="h-5 w-24 mb-2" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+            <div>
+              <Skeleton className="h-5 w-24 mb-2" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
 }
