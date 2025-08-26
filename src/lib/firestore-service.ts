@@ -1,6 +1,4 @@
 
-"use server";
-
 import { db } from "./firebase";
 import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query, getDoc, onSnapshot } from "firebase/firestore";
 import type { Category, Account, Transaction, SavingsGoal, AppUser } from "./types";
