@@ -25,12 +25,10 @@ export type Account = {
 
 export type SavingsGoal = {
   id?: string;
-  month: string;
-  monthlyIncome: number;
-  goalPercentage: number;
-  goalAmount: number;
-  actualSaved: number;
-  status: 'achieved' | 'pending' | 'missed';
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string;
 };
 
 export type AppUser = {

@@ -3,7 +3,7 @@
 
 import { db } from "./firebase";
 import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, getDocs, query } from "firebase/firestore";
-import type { Category, Account, Transaction } from "./types";
+import type { Category, Account, Transaction, SavingsGoal } from "./types";
 
 // Helper function to get the user's subcollection reference
 const getUserSubcollection = (userId: string, collectionName: string) => {
@@ -59,6 +59,23 @@ export const deleteTransaction = async (userId: string, transactionId: string) =
   await deleteDoc(transactionRef);
 };
 
+// Savings Goal Service
+export const addSavingsGoal = async (userId: string, goal: Omit<SavingsGoal, 'id'>) => {
+    const goalsCol = getUserSubcollection(userId, "savingsGoals");
+    await addDoc(goalsCol, { ...goal, createdAt: serverTimestamp() });
+};
+
+export const updateSavingsGoal = async (userId: string, goalId: string, goal: Partial<Omit<SavingsGoal, 'id'>>) => {
+    const goalRef = doc(db, "users", userId, "savingsGoals", goalId);
+    await updateDoc(goalRef, { ...goal, updatedAt: serverTimestamp() });
+};
+
+export const deleteSavingsGoal = async (userId: string, goalId: string) => {
+    const goalRef = doc(db, "users", userId, "savingsGoals", goalId);
+    await deleteDoc(goalRef);
+};
+
+
 // Fetch user-specific data for forms
 export const getCategories = async (userId: string): Promise<Category[]> => {
     const categoriesQuery = query(getUserSubcollection(userId, "categories"));
@@ -71,4 +88,3 @@ export const getAccounts = async (userId: string): Promise<Account[]> => {
     const snapshot = await getDocs(accountsQuery);
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Account));
 }
-    
