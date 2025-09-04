@@ -156,4 +156,55 @@ Para añadir una nueva página a la sección principal de la aplicación (ej. "/
       // Renderiza tu página con los datos...
     }
     ```
+---
+
+## 7. Ejecución en Local
+
+Para ejecutar esta aplicación en tu máquina local, sigue los siguientes pasos.
+
+### 7.1. Prerrequisitos
+
+Asegúrate de tener instalado lo siguiente en tu sistema:
+- **Node.js:** Versión 18.x o superior.
+- **npm** o **yarn:** Gestor de paquetes de Node.js.
+
+### 7.2. Configuración del Entorno
+
+1.  **Clona el Repositorio:**
+    ```bash
+    git clone <URL_DEL_REPOSITORIO>
+    cd <NOMBRE_DEL_DIRECTORIO>
+    ```
+
+2.  **Instala las Dependencias:**
+    Abre una terminal en la raíz del proyecto y ejecuta el siguiente comando para instalar todas las dependencias necesarias:
+    ```bash
+    npm install
+    ```
+    O si usas `yarn`:
+    ```bash
+    yarn install
+    ```
+
+3.  **Configura la API:**
+    Esta aplicación necesita conectarse a una API REST. Antes de ejecutarla, asegúrate de que tu backend esté corriendo. Luego, abre el archivo `src/lib/api-client.ts` y actualiza la `baseURL` con la dirección de tu API local.
+    ```typescript
+    const axiosInstance = axios.create({
+      baseURL: 'http://localhost:3001/api', // <-- Actualiza a la URL de tu API local
+    });
+    ```
+    Por defecto, está configurada para usar `https://jsonplaceholder.typicode.com`, lo que te permite ejecutar el frontend sin un backend propio para propósitos de demostración.
+
+### 7.3. Ejecutar la Aplicación
+
+Una vez que las dependencias estén instaladas y la configuración esté lista, inicia el servidor de desarrollo de Next.js con el siguiente comando:
+```bash
+npm run dev
+```
+O con `yarn`:
+```bash
+yarn dev
+```
+La aplicación debería estar disponible en **http://localhost:9002**.
+
 Este manual debería proporcionarte una base sólida para realizar cualquier modificación que necesites. ¡Feliz desarrollo!
