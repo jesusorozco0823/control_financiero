@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { Goal, PlusCircle, Trash2, Pencil, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -13,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AddEditGoalDialog } from "@/components/goals/add-edit-goal-dialog";
 import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { deleteSavingsGoal } from "@/lib/firestore-service";
+import { goalService } from "@/services/goal-service";
 import { format, differenceInDays, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -27,23 +26,23 @@ export default function SavingsGoalsPage() {
     const [goalToDelete, setGoalToDelete] = useState<SavingsGoal | null>(null);
     const { toast } = useToast();
 
+    const fetchGoals = async () => {
+        try {
+            setLoading(true);
+            const goalsData = await goalService.getGoals();
+            setSavingsGoals(goalsData);
+        } catch (error) {
+            console.error("Error fetching savings goals: ", error);
+            toast({ variant: "destructive", title: "Error", description: "No se pudieron cargar las metas de ahorro." });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged(user => {
             if (user) {
-                setLoading(true);
-                const q = query(collection(db, `users/${user.uid}/savingsGoals`), orderBy("targetDate", "asc"));
-                const unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
-                    const goalsData = querySnapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    })) as SavingsGoal[];
-                    setSavingsGoals(goalsData);
-                    setLoading(false);
-                }, (error) => {
-                    console.error("Error fetching savings goals: ", error);
-                    setLoading(false);
-                });
-                return () => unsubscribeSnapshot();
+                fetchGoals();
             } else {
                 setLoading(false);
                 setSavingsGoals([]);
@@ -60,7 +59,7 @@ export default function SavingsGoalsPage() {
 
     const handleGoalSave = () => {
         setIsGoalDialogOpen(false);
-        // Data reloads via onSnapshot
+        fetchGoals(); // Re-fetch goals after saving
     };
 
     const handleOpenDeleteDialog = (goal: SavingsGoal) => {
@@ -69,10 +68,11 @@ export default function SavingsGoalsPage() {
     };
 
     const handleDelete = async () => {
-        if (!goalToDelete || !auth.currentUser) return;
+        if (!goalToDelete?.id) return;
         try {
-            await deleteSavingsGoal(auth.currentUser.uid, goalToDelete.id!);
+            await goalService.deleteGoal(goalToDelete.id);
             toast({ title: "Éxito", description: "Meta de ahorro eliminada correctamente." });
+            fetchGoals(); // Re-fetch after delete
         } catch (error) {
             toast({
                 variant: "destructive",

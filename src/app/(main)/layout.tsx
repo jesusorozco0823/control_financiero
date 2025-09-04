@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -30,8 +31,8 @@ import { auth } from '@/lib/firebase';
 import { signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { onUserDocumentChange } from '@/lib/firestore-service';
 import type { AppUser } from '@/lib/types';
+import { userService } from '@/services/user-service';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -42,33 +43,29 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         router.push('/');
         return;
       }
       
       setUser(user);
-      setIsLoading(true); // Start loading when user is found
+      setIsLoading(true);
 
-      // Set up a real-time listener for the user's document
-      const unsubscribeUserDoc = onUserDocumentChange(user.uid, (userData) => {
-        if (userData) {
-          setUserRole(userData.role);
-        } else {
-          // Handle case where user document might not exist yet or is deleted
-          setUserRole('user');
-        }
+      try {
+        // In a real app, you might get the user's profile/role from a dedicated endpoint
+        // For this demo, we'll fetch all users and find the current one.
+        const users = await userService.getUsers();
+        const currentUserData = users.find(u => u.email === user.email);
+        setUserRole(currentUserData?.role || 'user');
+      } catch (error) {
+        console.error("Error fetching user role:", error);
+        setUserRole('user'); // Default to 'user' on error
+      } finally {
         setIsLoading(false);
-      });
-
-      // Cleanup function for the user document listener
-      return () => {
-        unsubscribeUserDoc();
-      };
+      }
     });
 
-    // Cleanup function for the auth state listener
     return () => unsubscribeAuth();
   }, [router]);
 

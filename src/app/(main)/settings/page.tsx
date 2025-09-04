@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, query, getDocs } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,9 @@ import { categories as defaultCategories } from "@/lib/data";
 import { AddEditCategoryDialog } from "@/components/settings/add-edit-category-dialog";
 import { AddEditAccountDialog } from "@/components/settings/add-edit-account-dialog";
 import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog";
-import { deleteCategory, deleteAccount } from "@/lib/firestore-service";
 import { useToast } from "@/hooks/use-toast";
+import { categoryService } from "@/services/category-service";
+import { accountService } from "@/services/account-service";
 
 export default function SettingsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -37,42 +37,30 @@ export default function SettingsPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const user = auth.currentUser;
-    if (user) {
-      try {
-        // Fetch Categories
-        const categoriesQuery = query(collection(db, `users/${user.uid}/categories`));
-        const categoriesSnapshot = await getDocs(categoriesQuery);
-        const categoriesData = categoriesSnapshot.docs.map(doc => {
-          const data = doc.data();
-          const defaultCategory = defaultCategories.find(c => c.name === data.name);
-          return {
-            id: doc.id,
-            icon: defaultCategory?.icon || ListTodo,
-            ...data
-          } as Category;
-        });
-        setCategories(categoriesData);
+    try {
+      const [categoriesData, accountsData] = await Promise.all([
+        categoryService.getCategories(),
+        accountService.getAccounts(),
+      ]);
 
-        // Fetch Accounts
-        const accountsQuery = query(collection(db, `users/${user.uid}/accounts`));
-        const accountsSnapshot = await getDocs(accountsQuery);
-        const accountsData = accountsSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as Account[];
-        setAccounts(accountsData);
+      const categoriesWithIcons = categoriesData.map(cat => {
+        const defaultCategory = defaultCategories.find(c => c.name === cat.name);
+        return { ...cat, icon: defaultCategory?.icon || ListTodo };
+      });
 
-      } catch (error) {
-        console.error("Error fetching settings data: ", error);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "No se pudieron cargar los datos de configuración.",
-        });
-      }
+      setCategories(categoriesWithIcons);
+      setAccounts(accountsData);
+
+    } catch (error) {
+      console.error("Error fetching settings data: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudieron cargar los datos de configuración.",
+      });
+    } finally {
+        setLoading(false);
     }
-    setLoading(false);
   };
   
   useEffect(() => {
@@ -88,12 +76,12 @@ export default function SettingsPage() {
   }, []);
 
   const handleCategorySave = () => {
-    fetchData();
+    fetchData(); // Re-fetch data after save
     setIsCategoryDialogOpen(false);
   };
   
   const handleAccountSave = () => {
-    fetchData();
+    fetchData(); // Re-fetch data after save
     setIsAccountDialogOpen(false);
   };
 
@@ -113,17 +101,17 @@ export default function SettingsPage() {
   };
 
   const handleDelete = async () => {
-    if (!itemToDelete || !auth.currentUser) return;
+    if (!itemToDelete) return;
 
     try {
       if (itemToDelete.type === 'category') {
-        await deleteCategory(auth.currentUser.uid, itemToDelete.id);
+        await categoryService.deleteCategory(itemToDelete.id);
         toast({ title: "Éxito", description: "Categoría eliminada correctamente." });
       } else {
-        await deleteAccount(auth.currentUser.uid, itemToDelete.id);
+        await accountService.deleteAccount(itemToDelete.id);
         toast({ title: "Éxito", description: "Cuenta eliminada correctamente." });
       }
-      fetchData();
+      fetchData(); // Re-fetch data after delete
     } catch (error) {
       toast({
         variant: "destructive",
@@ -265,7 +253,7 @@ export default function SettingsPage() {
                             <TableCell>{acc.name}</TableCell>
                             <TableCell>{acc.type}</TableCell>
                             <TableCell className="text-right">
-                                <ActionsMenu onEdit={() => openAccountDialog(acc)} onDelete={() => openDeleteDialog(acc.id, 'account')} />
+                                <ActionsMenu onEdit={() => openAccountDialog(acc)} onDelete={() => openDeleteDialog(String(acc.id), 'account')} />
                             </TableCell>
                         </TableRow>
                     ))}

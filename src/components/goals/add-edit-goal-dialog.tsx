@@ -11,14 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
-import { addSavingsGoal, updateSavingsGoal } from "@/lib/firestore-service";
 import type { SavingsGoal } from "@/lib/types";
-import { auth } from "@/lib/firebase";
 import { useEffect } from "react";
 import { Loader2, Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { goalService } from "@/services/goal-service";
 
 const goalSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres."),
@@ -68,18 +67,12 @@ export function AddEditGoalDialog({ isOpen, onOpenChange, onSave, goal }: AddEdi
   }, [goal, form]);
 
   const onSubmit = async (values: z.infer<typeof goalSchema>) => {
-    const user = auth.currentUser;
-    if (!user) {
-      toast({ variant: "destructive", title: "Error", description: "Debes iniciar sesión." });
-      return;
-    }
-
     try {
       if (goal) {
-        await updateSavingsGoal(user.uid, goal.id!, values);
+        await goalService.updateGoal(goal.id!, values);
         toast({ title: "Éxito", description: "Meta actualizada correctamente." });
       } else {
-        await addSavingsGoal(user.uid, values);
+        await goalService.createGoal(values);
         toast({ title: "Éxito", description: "Meta añadida correctamente." });
       }
       onSave();

@@ -12,8 +12,7 @@ import { AddEditTransactionDialog } from "./add-edit-transaction-dialog"
 import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
-import { auth } from "@/lib/firebase"
-import { deleteTransaction } from "@/lib/firestore-service"
+import { transactionService } from "@/services/transaction-service"
 
 type ActionsCellProps = {
   row: any;
@@ -29,9 +28,9 @@ const ActionsCell: React.FC<ActionsCellProps> = ({ row, onTransactionUpdate, cat
     const { toast } = useToast();
 
     const handleDelete = async () => {
-        if (!auth.currentUser || !transaction.id) return;
+        if (!transaction.id) return;
         try {
-            await deleteTransaction(auth.currentUser.uid, transaction.id);
+            await transactionService.deleteTransaction(transaction.id);
             toast({ title: "Éxito", description: "Transacción eliminada correctamente." });
             onTransactionUpdate();
         } catch (error) {

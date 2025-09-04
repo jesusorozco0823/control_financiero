@@ -2,33 +2,33 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, query, getDocs } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import ReportsClient from "@/components/reports/reports-client";
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Transaction } from "@/lib/types";
+import { transactionService } from '@/services/transaction-service';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ReportsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchTransactions = async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          const q = query(collection(db, `users/${user.uid}/transactions`));
-          const querySnapshot = await getDocs(q);
-          const transactionsData = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-          })) as Transaction[];
-          setTransactions(transactionsData);
-        } catch (error) {
-          console.error("Error fetching transactions for reports: ", error);
-        }
+      try {
+        const transactionsData = await transactionService.getTransactions();
+        setTransactions(transactionsData);
+      } catch (error) {
+        console.error("Error fetching transactions for reports: ", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "No se pudieron cargar los datos para los reportes."
+        });
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     
     const unsubscribe = auth.onAuthStateChanged(user => {
@@ -40,7 +40,7 @@ export default function ReportsPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [toast]);
 
 
   return (

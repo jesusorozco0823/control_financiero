@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
 import type { AppUser } from "@/lib/types"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
-import { updateUserRole, updateUserStatus } from "@/lib/firestore-service"
 import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog"
+import { userService } from "@/services/user-service"
 
 type ActionsCellProps = {
   row: any;
@@ -30,7 +30,7 @@ const ActionsCell: React.FC<ActionsCellProps> = ({ row, onUserUpdate }) => {
 
     const handleRoleChange = async () => {
         try {
-            await updateUserRole(user.uid, newRole);
+            await userService.updateUser(user.id, { role: newRole });
             toast({ title: "Éxito", description: `Rol de ${user.email} actualizado a ${newRole}.` });
             onUserUpdate();
         } catch (error) {
@@ -42,7 +42,7 @@ const ActionsCell: React.FC<ActionsCellProps> = ({ row, onUserUpdate }) => {
     
     const handleStatusChange = async () => {
          try {
-            await updateUserStatus(user.uid, newStatus);
+            await userService.updateUser(user.id, { status: newStatus });
             toast({ title: "Éxito", description: `Estado de ${user.email} actualizado a ${newStatus}.` });
             onUserUpdate();
         } catch (error) {
@@ -64,7 +64,7 @@ const ActionsCell: React.FC<ActionsCellProps> = ({ row, onUserUpdate }) => {
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                     <DropdownMenuItem
-                        onClick={() => navigator.clipboard.writeText(user.uid)}
+                        onClick={() => navigator.clipboard.writeText(String(user.id))}
                     >
                         Copiar ID de usuario
                     </DropdownMenuItem>
@@ -119,7 +119,8 @@ export const columns: ColumnDef<AppUser>[] = [
   },
   {
     accessorKey: "displayName",
-    header: "Nombre de Usuario",
+     header: "Nombre de Usuario",
+     cell: ({ row }) => row.original.name, // JSONPlaceholder uses 'name'
   },
   {
     accessorKey: "role",

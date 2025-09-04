@@ -10,11 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { addCategory, updateCategory } from "@/lib/firestore-service";
 import type { Category } from "@/lib/types";
-import { auth } from "@/lib/firebase";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { categoryService } from "@/services/category-service";
 
 const categorySchema = z.object({
   name: z.string().min(1, "El nombre es obligatorio."),
@@ -49,18 +48,12 @@ export function AddEditCategoryDialog({ isOpen, onOpenChange, onSave, category }
   }, [category, form]);
 
   const onSubmit = async (values: z.infer<typeof categorySchema>) => {
-    const user = auth.currentUser;
-    if (!user) {
-      toast({ variant: "destructive", title: "Error", description: "Debes iniciar sesión." });
-      return;
-    }
-
     try {
       if (category) {
-        await updateCategory(user.uid, category.id!, values);
+        await categoryService.updateCategory(category.id!, values);
         toast({ title: "Éxito", description: "Categoría actualizada correctamente." });
       } else {
-        await addCategory(user.uid, values);
+        await categoryService.createCategory(values);
         toast({ title: "Éxito", description: "Categoría añadida correctamente." });
       }
       onSave();
@@ -140,5 +133,3 @@ export function AddEditCategoryDialog({ isOpen, onOpenChange, onSave, category }
     </Dialog>
   );
 }
-
-    

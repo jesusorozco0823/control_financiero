@@ -13,14 +13,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { addTransaction, updateTransaction } from "@/lib/firestore-service";
 import type { Transaction, Category, Account } from "@/lib/types";
-import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import { Loader2, Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { transactionService } from "@/services/transaction-service";
 
 const transactionSchema = z.object({
   description: z.string().min(1, "La descripción es obligatoria."),
@@ -87,18 +86,12 @@ export function AddEditTransactionDialog({ isOpen, onOpenChange, onSave, transac
   }, [transactionType, categories, form]);
 
   const onSubmit = async (values: z.infer<typeof transactionSchema>) => {
-    const user = auth.currentUser;
-    if (!user) {
-      toast({ variant: "destructive", title: "Error", description: "Debes iniciar sesión." });
-      return;
-    }
-
     try {
       if (transaction) {
-        await updateTransaction(user.uid, transaction.id!, values);
+        await transactionService.updateTransaction(transaction.id!, values);
         toast({ title: "Éxito", description: "Transacción actualizada correctamente." });
       } else {
-        await addTransaction(user.uid, values);
+        await transactionService.createTransaction(values);
         toast({ title: "Éxito", description: "Transacción añadida correctamente." });
       }
       onSave();

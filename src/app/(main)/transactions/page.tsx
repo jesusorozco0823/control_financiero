@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { DataTable } from '@/components/transactions/data-table';
 import { columns } from '@/components/transactions/columns';
 import type { Transaction, Category, Account } from '@/lib/types';
@@ -11,7 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { AddEditTransactionDialog } from '@/components/transactions/add-edit-transaction-dialog';
-import { getCategories, getAccounts } from '@/lib/firestore-service';
+import { useToast } from '@/hooks/use-toast';
+import { transactionService } from '@/services/transaction-service';
+import { categoryService } from '@/services/category-service';
+import { accountService } from '@/services/account-service';
 
 export default function TransactionsPage() {
     const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -19,41 +21,35 @@ export default function TransactionsPage() {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { toast } = useToast();
     
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const [transactionsData, categoriesData, accountsData] = await Promise.all([
+                transactionService.getTransactions(),
+                categoryService.getCategories(),
+                accountService.getAccounts(),
+            ]);
+            setTransactions(transactionsData);
+            setCategories(categoriesData);
+            setAccounts(accountsData);
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "No se pudieron cargar los datos necesarios."
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         const unsubscribeAuth = auth.onAuthStateChanged(user => {
             if (user) {
-                setLoading(true);
-                
-                const fetchData = async (userId: string) => {
-                    try {
-                        const [categoriesData, accountsData] = await Promise.all([
-                            getCategories(userId),
-                            getAccounts(userId),
-                        ]);
-                        setCategories(categoriesData);
-                        setAccounts(accountsData);
-                    } catch (error) {
-                        console.error("Error fetching dependencies: ", error);
-                    }
-                };
-
-                fetchData(user.uid);
-                
-                const q = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
-                const unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
-                    const transactionsData = querySnapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    })) as Transaction[];
-                    setTransactions(transactionsData);
-                    setLoading(false);
-                }, (error) => {
-                    console.error("Error fetching transactions: ", error);
-                    setLoading(false);
-                });
-                
-                return () => unsubscribeSnapshot();
+                fetchData();
             } else {
                 setTransactions([]);
                 setCategories([]);
@@ -66,7 +62,7 @@ export default function TransactionsPage() {
 
     const handleSave = () => {
         setIsDialogOpen(false);
-        // Data will refresh automatically due to the onSnapshot listener
+        fetchData(); // Re-fetch all data
     };
 
     return (

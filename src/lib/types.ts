@@ -1,7 +1,7 @@
 
 export type Transaction = {
-  id?: string;
-  userId?: string;
+  id?: string | number;
+  userId?: string | number;
   date: string;
   description: string;
   amount: number;
@@ -11,20 +11,20 @@ export type Transaction = {
 };
 
 export type Category = {
-  id?: string;
+  id?: string | number;
   name: string;
   type: 'income' | 'expense';
   icon: React.ComponentType<{ className?: string }>;
 };
 
 export type Account = {
-  id: string;
+  id: string | number;
   name: string;
   type: 'Bank' | 'Cash' | 'Card';
 };
 
 export type SavingsGoal = {
-  id?: string;
+  id?: string | number;
   name: string;
   targetAmount: number;
   currentAmount: number;
@@ -32,9 +32,11 @@ export type SavingsGoal = {
 };
 
 export type AppUser = {
+  id: string | number;
   uid: string;
   email: string | null;
-  displayName: string | null;
+  name: string | null; // From JSON placeholder
+  displayName: string | null; // Original
   role: 'admin' | 'user';
   status: 'active' | 'disabled';
   lastLogin: string;

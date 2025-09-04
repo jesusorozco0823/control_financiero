@@ -2,59 +2,57 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
 import { DataTable } from "@/components/admin/users-table/data-table";
 import { columns } from "@/components/admin/users-table/columns";
 import type { AppUser } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ShieldAlert } from "lucide-react";
-import { getUserRole } from "@/lib/firestore-service";
 import { useRouter } from "next/navigation";
-
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import { userService } from "@/services/user-service";
 
 export default function ManageUsersPage() {
     const [users, setUsers] = useState<AppUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [isAdmin, setIsAdmin] = useState(false);
     const router = useRouter();
+    const { toast } = useToast();
 
-
+    // NOTE: In a real app, the current user's role would likely come from a token
+    // or a dedicated API call. For this demo, we'll simulate an admin check.
+    // We'll assume the first user from the API is the admin for demonstration.
     useEffect(() => {
         const unsubscribeAuth = auth.onAuthStateChanged(async (user) => {
             if (user) {
                 try {
-                    const role = await getUserRole(user.uid);
-                    if (role !== 'admin') {
+                    setLoading(true);
+                    const allUsers = await userService.getUsers();
+                    
+                    // Demo logic: check if the logged-in user is an admin.
+                    // Replace with your actual admin check logic.
+                    const currentUserData = allUsers.find(u => u.email === user.email);
+                    const currentUserIsAdmin = currentUserData?.role === 'admin';
+                    
+                    if (!currentUserIsAdmin) {
                         setIsAdmin(false);
                         setLoading(false);
-                        // Optional: redirect non-admins
-                        // router.push('/dashboard'); 
                         return;
                     }
+                    
                     setIsAdmin(true);
+                    setUsers(allUsers);
 
-                    const usersCollection = collection(db, "users");
-                    const unsubscribeSnapshot = onSnapshot(usersCollection, (usersSnapshot) => {
-                        const usersList = usersSnapshot.docs.map(doc => {
-                            const data = doc.data();
-                            return {
-                                uid: doc.id,
-                                email: data.email || null,
-                                displayName: data.displayName || 'N/A',
-                                role: data.role || 'user',
-                                status: data.status || 'active',
-                                lastLogin: data.lastLogin ? new Date(data.lastLogin.seconds * 1000).toLocaleDateString() : 'N/A',
-                            } as AppUser;
-                        });
-                        setUsers(usersList);
-                        setLoading(false);
-                    });
-                     return () => unsubscribeSnapshot();
                 } catch(error) {
-                    console.error("Error checking admin status:", error);
+                    console.error("Error fetching users:", error);
+                    toast({
+                        variant: "destructive",
+                        title: "Error",
+                        description: "No se pudieron cargar los usuarios."
+                    })
                     setIsAdmin(false);
+                } finally {
                     setLoading(false);
                 }
             } else {
@@ -64,10 +62,18 @@ export default function ManageUsersPage() {
         });
 
          return () => unsubscribeAuth();
-    }, [router]);
-
-    const handleUserUpdate = () => {
-      // The onSnapshot listener will automatically refresh the data
+    }, [router, toast]);
+    
+    const handleUserUpdate = async () => {
+      try {
+        setLoading(true);
+        const allUsers = await userService.getUsers();
+        setUsers(allUsers);
+      } catch (error) {
+        console.error("Error re-fetching users:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
     if (loading) {

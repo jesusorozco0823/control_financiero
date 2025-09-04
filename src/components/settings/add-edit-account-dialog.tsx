@@ -10,11 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { addAccount, updateAccount } from "@/lib/firestore-service";
 import type { Account } from "@/lib/types";
-import { auth } from "@/lib/firebase";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { accountService } from "@/services/account-service";
 
 const accountSchema = z.object({
   name: z.string().min(1, "El nombre es obligatorio."),
@@ -49,18 +48,12 @@ export function AddEditAccountDialog({ isOpen, onOpenChange, onSave, account }: 
   }, [account, form]);
 
   const onSubmit = async (values: z.infer<typeof accountSchema>) => {
-    const user = auth.currentUser;
-    if (!user) {
-      toast({ variant: "destructive", title: "Error", description: "Debes iniciar sesión." });
-      return;
-    }
-
     try {
       if (account) {
-        await updateAccount(user.uid, account.id, values);
+        await accountService.updateAccount(account.id, values);
         toast({ title: "Éxito", description: "Cuenta actualizada correctamente." });
       } else {
-        await addAccount(user.uid, values);
+        await accountService.createAccount(values);
         toast({ title: "Éxito", description: "Cuenta añadida correctamente." });
       }
       onSave();
@@ -132,5 +125,3 @@ export function AddEditAccountDialog({ isOpen, onOpenChange, onSave, account }: 
     </Dialog>
   );
 }
-
-    

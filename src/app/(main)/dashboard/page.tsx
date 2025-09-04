@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, query, onSnapshot, orderBy, limit } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { OverviewCard } from '@/components/dashboard/overview-card';
 import { EvolutionChart } from '@/components/dashboard/evolution-chart';
 import { RecentTransactions } from '@/components/dashboard/recent-transactions';
@@ -11,68 +10,52 @@ import { DollarSign, TrendingUp, TrendingDown, Wallet, PlusCircle } from 'lucide
 import { evolutionData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Transaction, SavingsGoal } from '@/lib/types';
+import type { Transaction, SavingsGoal, Category, Account } from '@/lib/types';
 import { AddEditTransactionDialog } from "@/components/transactions/add-edit-transaction-dialog";
-import { getCategories, getAccounts } from '@/lib/firestore-service';
-import type { Category, Account } from '@/lib/types';
+import { transactionService } from '@/services/transaction-service';
+import { goalService } from '@/services/goal-service';
+import { categoryService } from '@/services/category-service';
+import { accountService } from '@/services/account-service';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function DashboardPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
-
-  const fetchDependencies = async (userId: string) => {
-    try {
-      const [categoriesData, accountsData] = await Promise.all([
-        getCategories(userId),
-        getAccounts(userId),
-      ]);
-      setCategories(categoriesData);
-      setAccounts(accountsData);
-    } catch (error) {
-      console.error("Error fetching dependencies: ", error);
-    }
-  };
+  const [loading, setLoading] = useState(true);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(user => {
         if (user) {
             setLoading(true);
-            fetchDependencies(user.uid);
-            
-            // Transactions listener
-            const transQuery = query(collection(db, `users/${user.uid}/transactions`), orderBy("date", "desc"));
-            const unsubscribeTrans = onSnapshot(transQuery, (querySnapshot) => {
-              const transactionsData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-              })) as Transaction[];
-              setTransactions(transactionsData);
-              if (loading) setLoading(false); // Set loading false after first fetch
-            }, (error) => {
-              console.error("Error fetching transactions: ", error);
-              if (loading) setLoading(false);
-            });
-
-            // Savings Goals listener
-            const goalsQuery = query(collection(db, `users/${user.uid}/savingsGoals`), orderBy("targetDate", "asc"), limit(1));
-             const unsubscribeGoals = onSnapshot(goalsQuery, (querySnapshot) => {
-                const goalsData = querySnapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                })) as SavingsGoal[];
+            const fetchData = async () => {
+              try {
+                const [transactionsData, goalsData, categoriesData, accountsData] = await Promise.all([
+                  transactionService.getTransactions(),
+                  goalService.getGoals(),
+                  categoryService.getCategories(),
+                  accountService.getAccounts(),
+                ]);
+                setTransactions(transactionsData);
                 setSavingsGoals(goalsData);
-            }, (error) => {
-                console.error("Error fetching savings goals: ", error);
-            });
-
-            return () => {
-              unsubscribeTrans();
-              unsubscribeGoals();
+                setCategories(categoriesData);
+                setAccounts(accountsData);
+              } catch (error) {
+                 console.error("Error fetching dashboard data: ", error);
+                 toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "No se pudieron cargar los datos del dashboard."
+                 });
+              } finally {
+                setLoading(false);
+              }
             };
+            fetchData();
         } else {
             setLoading(false);
             setTransactions([]);
@@ -81,7 +64,7 @@ export default function DashboardPage() {
     });
     
     return () => unsubscribe();
-  }, []);
+  }, [toast]);
 
   const totalIncome = transactions
     .filter((t) => t.type === 'income')
@@ -179,7 +162,10 @@ export default function DashboardPage() {
       <AddEditTransactionDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        onSave={() => setIsDialogOpen(false)}
+        onSave={() => {
+          setIsDialogOpen(false);
+          // TODO: Re-fetch data or update state locally
+        }}
         categories={categories}
         accounts={accounts}
       />
