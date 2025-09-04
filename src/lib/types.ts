@@ -33,11 +33,16 @@ export type SavingsGoal = {
 
 export type AppUser = {
   id: string | number;
-  uid: string;
+  uid?: string; // This might be deprecated if not used from a token
   email: string | null;
-  name: string | null; // From JSON placeholder
-  displayName: string | null; // Original
+  name: string | null;
+  displayName?: string | null;
   role: 'admin' | 'user';
-  status: 'active' | 'disabled';
-  lastLogin: string;
+  status?: 'active' | 'disabled';
+  lastLogin?: string;
+}
+
+export type AuthResponse = {
+  token: string;
+  user: AppUser;
 }

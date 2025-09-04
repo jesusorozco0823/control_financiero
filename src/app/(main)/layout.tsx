@@ -27,64 +27,36 @@ import {
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/shared/user-nav';
-import { auth } from '@/lib/firebase';
-import { signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { AppUser } from '@/lib/types';
-import { userService } from '@/services/user-service';
+import { authService } from '@/services/auth-service';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const [user, setUser] = useState<AppUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [userRole, setUserRole] = useState<AppUser['role'] | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-
+  
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.push('/');
-        return;
-      }
-      
-      setUser(user);
-      setIsLoading(true);
-
-      try {
-        // In a real app, you might get the user's profile/role from a dedicated endpoint
-        // For this demo, we'll fetch all users and find the current one.
-        const users = await userService.getUsers();
-        const currentUserData = users.find(u => u.email === user.email);
-        setUserRole(currentUserData?.role || 'user');
-      } catch (error) {
-        console.error("Error fetching user role:", error);
-        setUserRole('user'); // Default to 'user' on error
-      } finally {
-        setIsLoading(false);
-      }
-    });
-
-    return () => unsubscribeAuth();
+    if (!authService.isAuthenticated()) {
+      router.push('/');
+    } else {
+      const currentUser = authService.getCurrentUser();
+      setUser(currentUser);
+    }
+    setIsLoading(false);
   }, [router]);
 
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      toast({
-        title: "Sesión Cerrada",
-        description: "Has cerrado sesión exitosamente.",
-      });
-      router.push('/');
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error al Cerrar Sesión",
-        description: "Algo salió mal. Por favor, inténtalo de nuevo.",
-      });
-    }
+  const handleLogout = () => {
+    authService.logout();
+    toast({
+      title: "Sesión Cerrada",
+      description: "Has cerrado sesión exitosamente.",
+    });
+    router.push('/');
   };
 
   const navItems = [
@@ -96,7 +68,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/api-demo', label: 'Demo API', icon: Server },
     { href: '/settings', label: 'Configuración', icon: Settings },
     { href: '/admin/users', label: 'Gestionar Usuarios', icon: Shield, adminOnly: true },
-  ].filter(item => !item.adminOnly || (item.adminOnly && userRole === 'admin'));
+  ].filter(item => !item.adminOnly || (item.adminOnly && user?.role === 'admin'));
 
   if (isLoading || !user) {
     return (
@@ -170,7 +142,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                     {navItems.find(item => pathname.startsWith(item.href))?.label}
                 </h1>
             </div>
-            <UserNav user={user} role={userRole} />
+            <UserNav user={user} />
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>

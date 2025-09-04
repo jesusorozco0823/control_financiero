@@ -9,9 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { userService } from "@/services/user-service";
+import { authService } from "@/services/auth-service";
 
 export default function ManageUsersPage() {
     const [users, setUsers] = useState<AppUser[]>([]);
@@ -19,49 +19,41 @@ export default function ManageUsersPage() {
     const [isAdmin, setIsAdmin] = useState(false);
     const router = useRouter();
     const { toast } = useToast();
-
-    // NOTE: In a real app, the current user's role would likely come from a token
-    // or a dedicated API call. For this demo, we'll simulate an admin check.
-    // We'll assume the first user from the API is the admin for demonstration.
+    
     useEffect(() => {
-        const unsubscribeAuth = auth.onAuthStateChanged(async (user) => {
-            if (user) {
-                try {
-                    setLoading(true);
-                    const allUsers = await userService.getUsers();
-                    
-                    // Demo logic: check if the logged-in user is an admin.
-                    // Replace with your actual admin check logic.
-                    const currentUserData = allUsers.find(u => u.email === user.email);
-                    const currentUserIsAdmin = currentUserData?.role === 'admin';
-                    
-                    if (!currentUserIsAdmin) {
-                        setIsAdmin(false);
-                        setLoading(false);
-                        return;
-                    }
-                    
-                    setIsAdmin(true);
-                    setUsers(allUsers);
+        const currentUser = authService.getCurrentUser();
+        if (!currentUser) {
+            router.push('/');
+            return;
+        }
 
-                } catch(error) {
-                    console.error("Error fetching users:", error);
-                    toast({
-                        variant: "destructive",
-                        title: "Error",
-                        description: "No se pudieron cargar los usuarios."
-                    })
-                    setIsAdmin(false);
-                } finally {
-                    setLoading(false);
-                }
-            } else {
+        const currentUserIsAdmin = currentUser.role === 'admin';
+        setIsAdmin(currentUserIsAdmin);
+
+        if (!currentUserIsAdmin) {
+            setLoading(false);
+            return;
+        }
+
+        const fetchUsers = async () => {
+            try {
+                setLoading(true);
+                const allUsers = await userService.getUsers();
+                setUsers(allUsers);
+            } catch(error) {
+                console.error("Error fetching users:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "No se pudieron cargar los usuarios."
+                });
+            } finally {
                 setLoading(false);
-                router.push('/');
             }
-        });
+        };
 
-         return () => unsubscribeAuth();
+        fetchUsers();
+
     }, [router, toast]);
     
     const handleUserUpdate = async () => {
@@ -110,4 +102,3 @@ export default function ManageUsersPage() {
         </div>
     );
 }
-

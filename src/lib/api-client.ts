@@ -3,19 +3,42 @@
  * Centraliza la configuración de la URL base y la lógica para realizar peticiones.
  */
 import axios, { AxiosError } from 'axios';
+import { authService } from '@/services/auth-service';
 
 const axiosInstance = axios.create({
-  baseURL: 'https://jsonplaceholder.typicode.com',
+  baseURL: 'https://jsonplaceholder.typicode.com', // Replace with your actual API base URL
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+// Interceptor para añadir el token de autenticación a cada petición
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = authService.getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 
 // Interceptor para manejar errores de forma centralizada
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     console.error('API Client Error:', error);
+
+    if (error.response?.status === 401) {
+      // Si el error es 401 (No autorizado), probablemente el token expiró.
+      // Cerramos la sesión y redirigimos al login.
+      authService.logout();
+      window.location.href = '/'; 
+    }
 
     if (error.response) {
       // El servidor respondió con un código de estado fuera del rango 2xx

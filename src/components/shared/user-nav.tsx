@@ -13,36 +13,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LogOut, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
-import { signOut, type User } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import type { AppUser } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
+import { authService } from "@/services/auth-service";
 
 type UserNavProps = {
-  user: User | null;
-  role: AppUser['role'] | null;
+  user: AppUser | null;
 }
 
-export function UserNav({ user, role }: UserNavProps) {
+export function UserNav({ user }: UserNavProps) {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      toast({
-        title: "Sesión Cerrada",
-        description: "Has cerrado sesión exitosamente.",
-      });
-      router.push('/');
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error al Cerrar Sesión",
-        description: "Algo salió mal. Por favor, inténtalo de nuevo.",
-      });
-    }
+  const handleLogout = () => {
+    authService.logout();
+    toast({
+      title: "Sesión Cerrada",
+      description: "Has cerrado sesión exitosamente.",
+    });
+    router.push('/');
   };
 
   return (
@@ -58,7 +48,7 @@ export function UserNav({ user, role }: UserNavProps) {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName ?? 'Usuario'}</p>
+            <p className="text-sm font-medium leading-none">{user?.name ?? 'Usuario'}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user?.email ?? 'user@example.com'}
             </p>
@@ -68,7 +58,7 @@ export function UserNav({ user, role }: UserNavProps) {
         <DropdownMenuGroup>
            <DropdownMenuItem className="flex items-center justify-between">
                 <span>Rol</span>
-                <Badge variant={role === 'admin' ? 'default' : 'secondary'}>{role}</Badge>
+                <Badge variant={user?.role === 'admin' ? 'default' : 'secondary'}>{user?.role}</Badge>
             </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push('/settings')}>
             <Settings className="mr-2 h-4 w-4" />

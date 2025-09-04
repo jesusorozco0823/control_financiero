@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { auth } from '@/lib/firebase';
 import { DataTable } from '@/components/transactions/data-table';
 import { columns } from '@/components/transactions/columns';
 import type { Transaction, Category, Account } from '@/lib/types';
@@ -47,17 +46,7 @@ export default function TransactionsPage() {
     };
 
     useEffect(() => {
-        const unsubscribeAuth = auth.onAuthStateChanged(user => {
-            if (user) {
-                fetchData();
-            } else {
-                setTransactions([]);
-                setCategories([]);
-                setAccounts([]);
-                setLoading(false);
-            }
-        });
-        return () => unsubscribeAuth();
+        fetchData();
     }, []);
 
     const handleSave = () => {

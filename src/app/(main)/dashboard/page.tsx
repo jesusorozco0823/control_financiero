@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { auth } from '@/lib/firebase';
 import { OverviewCard } from '@/components/dashboard/overview-card';
 import { EvolutionChart } from '@/components/dashboard/evolution-chart';
 import { RecentTransactions } from '@/components/dashboard/recent-transactions';
@@ -17,6 +16,8 @@ import { goalService } from '@/services/goal-service';
 import { categoryService } from '@/services/category-service';
 import { accountService } from '@/services/account-service';
 import { useToast } from '@/hooks/use-toast';
+import { authService } from '@/services/auth-service';
+import { useRouter } from 'next/navigation';
 
 
 export default function DashboardPage() {
@@ -27,44 +28,40 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => {
-        if (user) {
-            setLoading(true);
-            const fetchData = async () => {
-              try {
-                const [transactionsData, goalsData, categoriesData, accountsData] = await Promise.all([
-                  transactionService.getTransactions(),
-                  goalService.getGoals(),
-                  categoryService.getCategories(),
-                  accountService.getAccounts(),
-                ]);
-                setTransactions(transactionsData);
-                setSavingsGoals(goalsData);
-                setCategories(categoriesData);
-                setAccounts(accountsData);
-              } catch (error) {
-                 console.error("Error fetching dashboard data: ", error);
-                 toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: "No se pudieron cargar los datos del dashboard."
-                 });
-              } finally {
-                setLoading(false);
-              }
-            };
-            fetchData();
-        } else {
-            setLoading(false);
-            setTransactions([]);
-            setSavingsGoals([]);
-        }
-    });
-    
-    return () => unsubscribe();
-  }, [toast]);
+    if (!authService.isAuthenticated()) {
+        router.push('/');
+        return;
+    }
+
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [transactionsData, goalsData, categoriesData, accountsData] = await Promise.all([
+          transactionService.getTransactions(),
+          goalService.getGoals(),
+          categoryService.getCategories(),
+          accountService.getAccounts(),
+        ]);
+        setTransactions(transactionsData);
+        setSavingsGoals(goalsData);
+        setCategories(categoriesData);
+        setAccounts(accountsData);
+      } catch (error) {
+         console.error("Error fetching dashboard data: ", error);
+         toast({
+            variant: "destructive",
+            title: "Error",
+            description: "No se pudieron cargar los datos del dashboard."
+         });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [toast, router]);
 
   const totalIncome = transactions
     .filter((t) => t.type === 'income')

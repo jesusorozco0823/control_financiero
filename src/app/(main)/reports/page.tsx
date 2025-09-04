@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { auth } from '@/lib/firebase';
 import ReportsClient from "@/components/reports/reports-client";
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Transaction } from "@/lib/types";
@@ -31,15 +30,7 @@ export default function ReportsPage() {
       }
     };
     
-    const unsubscribe = auth.onAuthStateChanged(user => {
-      if (user) {
-        fetchTransactions();
-      } else {
-        setLoading(false);
-      }
-    });
-
-    return () => unsubscribe();
+    fetchTransactions();
   }, [toast]);
 
 

@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { auth } from "@/lib/firebase";
 import { Goal, PlusCircle, Trash2, Pencil, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -40,16 +39,7 @@ export default function SavingsGoalsPage() {
     };
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged(user => {
-            if (user) {
-                fetchGoals();
-            } else {
-                setLoading(false);
-                setSavingsGoals([]);
-            }
-        });
-
-        return () => unsubscribe();
+        fetchGoals();
     }, []);
 
     const handleOpenGoalDialog = (goal: SavingsGoal | null = null) => {

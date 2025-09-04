@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { auth } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -64,15 +63,7 @@ export default function SettingsPage() {
   };
   
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => {
-      if (user) {
-        fetchData();
-      } else {
-        setLoading(false);
-      }
-    });
-
-    return () => unsubscribe();
+    fetchData();
   }, []);
 
   const handleCategorySave = () => {
@@ -195,7 +186,7 @@ export default function SettingsPage() {
                                     <TableRow key={cat.id}>
                                         <TableCell className="flex items-center gap-2"><cat.icon className="h-4 w-4 text-muted-foreground"/>{cat.name}</TableCell>
                                         <TableCell className="text-right">
-                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(cat.id!, 'category')} />
+                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(String(cat.id), 'category')} />
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -216,7 +207,7 @@ export default function SettingsPage() {
                                     <TableRow key={cat.id}>
                                         <TableCell className="flex items-center gap-2"><cat.icon className="h-4 w-4 text-muted-foreground"/>{cat.name}</TableCell>
                                         <TableCell className="text-right">
-                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(cat.id!, 'category')} />
+                                           <ActionsMenu onEdit={() => openCategoryDialog(cat)} onDelete={() => openDeleteDialog(String(cat.id), 'category')} />
                                         </TableCell>
                                     </TableRow>
                                 ))}

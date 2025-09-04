@@ -5,8 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { authService } from "@/services/auth-service";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -47,23 +46,16 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      await authService.login(values.email, values.password);
       toast({
         title: "Inicio de Sesión Exitoso",
         description: "¡Bienvenido de nuevo!",
       });
       router.push('/dashboard');
+      router.refresh(); // Force a refresh to re-run layout logic
     } catch (error: any) {
       console.error("Authentication error:", error);
-      const errorCode = error.code;
-      let errorMessage = "Ocurrió un error desconocido.";
-
-      if (errorCode === 'auth/user-not-found' || errorCode === 'auth/wrong-password' || errorCode === 'auth/invalid-credential') {
-        errorMessage = "Email o contraseña no válidos. Por favor, inténtalo de nuevo.";
-      } else if (errorCode === 'auth/invalid-email') {
-        errorMessage = "Por favor, introduce una dirección de correo electrónico válida.";
-      }
-
+      const errorMessage = error.message || "Email o contraseña no válidos. Por favor, inténtalo de nuevo.";
       toast({
         variant: "destructive",
         title: "Fallo en el Inicio de Sesión",
