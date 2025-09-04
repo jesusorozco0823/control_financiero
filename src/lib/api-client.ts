@@ -37,7 +37,10 @@ axiosInstance.interceptors.response.use(
       // Si el error es 401 (No autorizado), probablemente el token expiró.
       // Cerramos la sesión y redirigimos al login.
       authService.logout();
-      window.location.href = '/'; 
+      // Solo redirigir si estamos en el navegador
+      if (typeof window !== 'undefined') {
+        window.location.href = '/'; 
+      }
     }
 
     if (error.response) {
