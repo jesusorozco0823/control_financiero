@@ -21,6 +21,7 @@ import {
   LogOut,
   Goal,
   LineChart,
+  Server,
 } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -95,6 +96,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: '/goals', label: 'Metas de Ahorro', icon: Goal },
     { href: '/budget-tool', label: 'Presupuesto IA', icon: Wand2 },
     { href: '/reports', label: 'Reportes', icon: LineChart },
+    { href: '/api-demo', label: 'Demo API', icon: Server },
     { href: '/settings', label: 'Configuración', icon: Settings },
     { href: '/admin/users', label: 'Gestionar Usuarios', icon: Shield, adminOnly: true },
   ].filter(item => !item.adminOnly || (item.adminOnly && userRole === 'admin'));
